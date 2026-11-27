@@ -1,11 +1,25 @@
-using System.Collections;
+using System.Runtime.Caching;
+using nrcc.storage.Models;
 
 namespace nrcc.storage.Services
 {
-    public class MemoryCachingService
+    public interface IMemoryCachingService : IDisposable
     {
+
+    }
+
+    public class MemoryCachingService : IMemoryCachingService
+    {
+        private MemoryCache _storageCache;
+
+        public MemoryCachingService(MemoryCache storageCache)
+        {
+            _storageCache = storageCache;
+        }
+
         public void Create(string biddingGrid, List<ElectricalMarketDatapointStorageRecord> timeseriesList)
         {
+            var timeseries = _storageCache.Get(biddingGrid);
 
         }
 
@@ -23,23 +37,13 @@ namespace nrcc.storage.Services
         {
 
         }
-    }
 
-
-    public class ElectricalMarketBiddingGridStorageRecord
-    {
-        public ElectricalMarketBiddingGridStorageRecord()
+        public void Dispose()
         {
-            Timeseries = new Hashtable();
+            if (_storageCache != null)
+            {
+                _storageCache.Dispose();
+            }
         }
-
-        public required string BiddingGrid { get; set; }
-        public Hashtable Timeseries { get; set; }
-    }
-
-    public class ElectricalMarketDatapointStorageRecord
-    {
-        public DateTime Time { get; set; }
-        public decimal MarketValue { get; set; }
     }
 }

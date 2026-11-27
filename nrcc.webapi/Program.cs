@@ -1,10 +1,14 @@
 using System.Reflection;
 using nrcc.main.Services;
+using nrcc.storage;
+using nrcc.storage.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 #region dependency injection
 
+builder.Services.AddSingleton<IStorageCache, StorageCache>();
+builder.Services.AddScoped<IMemoryCachingService, MemoryCachingService>();
 builder.Services.AddScoped<IElectricityMarketService, ElectricityMarketService>();
 
 #endregion dependency injection
@@ -20,6 +24,8 @@ builder.Services.AddSwaggerGen(options =>
     var xmlPath = Path.Combine(AppContext.BaseDirectory, xmlFile);
     options.IncludeXmlComments(xmlPath, true);
 });
+
+var provider = builder.Services.AddMemoryCache();
 
 var app = builder.Build();
 
