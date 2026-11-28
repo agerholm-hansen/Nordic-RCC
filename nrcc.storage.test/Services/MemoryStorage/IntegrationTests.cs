@@ -6,7 +6,7 @@ using nrcc.storage.Services;
 namespace nrcc.storage.test.Services.MemoryCaching
 {
     /// <summary>
-    /// These tests are to ensure that the third party IMemoryCache is set up correctly
+    /// These tests are to ensure that the third party IMemoryCache is set up and used correctly
     /// </summary>
     public class IntegrationTests
     {
@@ -15,7 +15,7 @@ namespace nrcc.storage.test.Services.MemoryCaching
         public void Creating_and_reading_to_the_memory_cache_successfully_will_cover_basic_set_and_get_functionality()
         {
             // arrange
-            var service = new MemoryCachingService(new MemoryCache(new MemoryCacheOptions()));
+            var service = new MemoryStorageService(new MemoryCacheWrapper(new MemoryCache(new MemoryCacheOptions())));
 
             // act
             service.TryCreate("TestA", new List<ElectricalMarketDatapointStorageRecord>

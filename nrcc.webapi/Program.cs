@@ -1,14 +1,16 @@
 using System.Reflection;
 using Microsoft.Extensions.Caching.Memory;
 using nrcc.main.Services;
+using nrcc.storage;
 using nrcc.storage.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 #region dependency injection
 
+builder.Services.AddSingleton<IMemoryCacheWrapper, MemoryCacheWrapper>();
 builder.Services.AddSingleton<IMemoryCache, MemoryCache>();
-builder.Services.AddScoped<IMemoryCachingService, MemoryCachingService>();
+builder.Services.AddScoped<IMemoryStorageService, MemoryStorageService>();
 builder.Services.AddScoped<IElectricityMarketService, ElectricityMarketService>();
 
 #endregion dependency injection

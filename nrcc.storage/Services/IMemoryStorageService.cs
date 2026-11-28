@@ -2,7 +2,7 @@ using nrcc.storage.Models;
 
 namespace nrcc.storage.Services
 {
-    public interface IMemoryCachingService
+    public interface IMemoryStorageService
     {
         /// <summary>
         /// Delete datapoints with a timespan for a bidding zone 

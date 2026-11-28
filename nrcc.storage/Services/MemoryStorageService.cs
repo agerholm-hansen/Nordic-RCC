@@ -1,17 +1,18 @@
 
 using System.Data;
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Primitives;
 using nrcc.storage.Models;
 
 namespace nrcc.storage.Services
 {
-    public class MemoryCachingService : IMemoryCachingService
+    public class MemoryStorageService : IMemoryStorageService
     {
-        private readonly IMemoryCache _storageCache;
+        private readonly IMemoryCacheWrapper _memoryCache;
 
-        public MemoryCachingService(IMemoryCache storageCache)
+        public MemoryStorageService(IMemoryCacheWrapper memoryCache)
         {
-            _storageCache = storageCache;
+            _memoryCache = memoryCache;
         }
 
         public bool TryCreate(string biddingGrid, List<ElectricalMarketDatapointStorageRecord> newTimeseriesList)
@@ -22,8 +23,8 @@ namespace nrcc.storage.Services
                 return false;
             }
 
-            _storageCache.CreateEntry(biddingGrid);
-            _storageCache.Set(biddingGrid, newTimeseriesList);
+            _memoryCache.Create(biddingGrid);
+            _memoryCache.Set(biddingGrid, newTimeseriesList);
 
             return true;
         }
@@ -47,7 +48,7 @@ namespace nrcc.storage.Services
             existingTimeseries = UpdateExistingDatapoints(updatedTimeseriesList, existingTimeseries);
             existingTimeseries = AddNewDatapoints(updatedTimeseriesList, existingTimeseries);
 
-            _storageCache.Set(biddingGrid, existingTimeseries);
+            _memoryCache.Set(biddingGrid, existingTimeseries);
 
             return true;
         }
@@ -61,7 +62,7 @@ namespace nrcc.storage.Services
                 .Where(datapoint => datapoint.PointOfTime <= fromTime || datapoint.PointOfTime >= toTime)
                 .ToList();
 
-            _storageCache.Set(biddingGrid, updatedTimeseries);
+            _memoryCache.Set(biddingGrid, updatedTimeseries);
         }
 
         #region Helper methods
@@ -72,9 +73,7 @@ namespace nrcc.storage.Services
         /// <param name="biddingZone">Name of bidding zone</param>
         private List<ElectricalMarketDatapointStorageRecord>? Lookup(string biddingZone)
         {
-            _ = _storageCache.TryGetValue<List<ElectricalMarketDatapointStorageRecord>>(biddingZone, out var existingTimeseries);
-
-            return existingTimeseries;
+            return _memoryCache.Get(biddingZone);
         }
 
         /// <summary>
