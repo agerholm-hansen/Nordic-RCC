@@ -2,7 +2,14 @@ namespace nrcc.storage.Models
 {
     public class ElectricalMarketDatapointStorageRecord
     {
-        public DateTime Time { get; set; }
-        public decimal MarketValue { get; set; }
+        public ElectricalMarketDatapointStorageRecord()
+        {
+            ExternalFlowList = new List<ElectricalMarketBiddingFlowStorageRecord>();
+        }
+
+        public DateTime PointOfTime { get; set; }
+        public decimal ProductionAmount { get; set; }
+        public decimal ConsumtionAmount { get; set; }
+        public List<ElectricalMarketBiddingFlowStorageRecord> ExternalFlowList { get; set; }
     }
 }

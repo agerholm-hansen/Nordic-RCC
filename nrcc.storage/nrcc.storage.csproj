@@ -7,7 +7,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <PackageReference Include="System.Runtime.Caching" Version="11.0.0" />
+    <PackageReference Include="microsoft.extensions.caching.memory" Version="11.0.0" />
   </ItemGroup>
 
 </Project>
