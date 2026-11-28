@@ -8,6 +8,10 @@ namespace nrcc.storage
     /// </summary>
     public interface IMemoryCacheWrapper
     {
+        /// <summary>
+        /// Create empty record for specified bidding zone.
+        /// </summary>
+        /// <param name="biddingZone">Name of bidding zone</param>
         void Create(string biddingZone);
 
         /// <summary>
@@ -29,6 +33,12 @@ namespace nrcc.storage
         /// </returns>
         List<ElectricalMarketDatapointStorageRecord>? Get(string biddingZone);
 
+        /// <summary>
+        /// Set the full timeseries for the bidding zone. 
+        /// The new timeseries will replace the existing one completely.
+        /// </summary>
+        /// <param name="biddingZone">Name of the bidding zone</param>
+        /// <param name="timeseries">The new replacement timeseries</param>
         void Set(string biddingZone, List<ElectricalMarketDatapointStorageRecord> timeseries);
     }
 }

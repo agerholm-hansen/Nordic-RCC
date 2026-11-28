@@ -94,8 +94,8 @@ namespace nrcc.storage.test.Services.MemoryCaching
             // assert
             state.Should().BeFalse();
             memoryCacheMock.Received(1).Get(Arg.Is<string>(a => a == "TestC"));
-            memoryCacheMock.Received(0).Create(Arg.Is<string>(a => a == "TestC"));
-            memoryCacheMock.Received(0).Set(Arg.Is<string>(a => a == "TestC"), Arg.Any<List<ElectricalMarketDatapointStorageRecord>>());
+            memoryCacheMock.Received(0).Create(Arg.Any<string>());
+            memoryCacheMock.Received(0).Set(Arg.Any<string>(), Arg.Any<List<ElectricalMarketDatapointStorageRecord>>());
         }
     }
 }
