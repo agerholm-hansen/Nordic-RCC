@@ -1,7 +1,5 @@
 
 using System.Data;
-using Microsoft.Extensions.Caching.Memory;
-using Microsoft.Extensions.Primitives;
 using nrcc.storage.Models;
 
 namespace nrcc.storage.Services
@@ -17,7 +15,7 @@ namespace nrcc.storage.Services
 
         public bool TryCreate(string biddingGrid, List<ElectricalMarketDatapointStorageRecord> newTimeseriesList)
         {
-            var existingTimeseries = Lookup(biddingGrid);
+            var existingTimeseries = _memoryCache.Get(biddingGrid);
             if (existingTimeseries != null)
             {
                 return false;
@@ -31,7 +29,7 @@ namespace nrcc.storage.Services
 
         public List<ElectricalMarketDatapointStorageRecord> Read(string biddingGrid, DateTime fromTime, DateTime toTime)
         {
-            var existingTimeseries = Lookup(biddingGrid) ?? new List<ElectricalMarketDatapointStorageRecord>();
+            var existingTimeseries = _memoryCache.Get(biddingGrid) ?? new List<ElectricalMarketDatapointStorageRecord>();
 
             return existingTimeseries
                 .Where(datapoint => datapoint.PointOfTime >= fromTime && datapoint.PointOfTime <= toTime)
@@ -40,13 +38,13 @@ namespace nrcc.storage.Services
 
         public bool TryUpdate(string biddingGrid, List<ElectricalMarketDatapointStorageRecord> updatedTimeseriesList)
         {
-            var existingTimeseries = Lookup(biddingGrid);
+            var existingTimeseries = _memoryCache.Get(biddingGrid);
             if (existingTimeseries == null)
             {
                 return false;
             }
-            existingTimeseries = UpdateExistingDatapoints(updatedTimeseriesList, existingTimeseries);
-            existingTimeseries = AddNewDatapoints(updatedTimeseriesList, existingTimeseries);
+            existingTimeseries = UpdateExistingDatapoints(existingTimeseries, updatedTimeseriesList);
+            existingTimeseries = AddNewDatapoints(existingTimeseries, updatedTimeseriesList);
 
             _memoryCache.Set(biddingGrid, existingTimeseries);
 
@@ -56,7 +54,7 @@ namespace nrcc.storage.Services
 
         public void Delete(string biddingGrid, DateTime fromTime, DateTime toTime)
         {
-            var existingTimeseries = Lookup(biddingGrid) ?? new List<ElectricalMarketDatapointStorageRecord>();
+            var existingTimeseries = _memoryCache.Get(biddingGrid) ?? new List<ElectricalMarketDatapointStorageRecord>();
 
             var updatedTimeseries = existingTimeseries
                 .Where(datapoint => datapoint.PointOfTime <= fromTime || datapoint.PointOfTime >= toTime)
@@ -68,22 +66,13 @@ namespace nrcc.storage.Services
         #region Helper methods
 
         /// <summary>
-        /// Try getting timeseries for a Bidding zone in the memory cache
-        /// </summary>
-        /// <param name="biddingZone">Name of bidding zone</param>
-        private List<ElectricalMarketDatapointStorageRecord>? Lookup(string biddingZone)
-        {
-            return _memoryCache.Get(biddingZone);
-        }
-
-        /// <summary>
         /// Add new datapoints to existing timeseries
         /// </summary>
         /// <param name="updatedTimeseriesList">Timeseries containing (possible) updated datapoints</param>
         /// <param name="existingTimeseries">Current timeseries</param>
-        private List<ElectricalMarketDatapointStorageRecord> AddNewDatapoints(
-            List<ElectricalMarketDatapointStorageRecord> updatedTimeseriesList,
-            List<ElectricalMarketDatapointStorageRecord> existingTimeseries)
+        private static List<ElectricalMarketDatapointStorageRecord> AddNewDatapoints(
+            List<ElectricalMarketDatapointStorageRecord> existingTimeseries,
+            List<ElectricalMarketDatapointStorageRecord> updatedTimeseriesList)
         {
             return existingTimeseries.Concat(updatedTimeseriesList
                 .Where(ut => existingTimeseries.Any(ut => ut.PointOfTime == ut.PointOfTime) == false))
@@ -96,34 +85,13 @@ namespace nrcc.storage.Services
         /// <param name="updatedTimeseriesList">Timeseries containing (possible) updated datapoints</param>
         /// <param name="existingTimeseries">Current timeseries</param>
         private List<ElectricalMarketDatapointStorageRecord> UpdateExistingDatapoints(
-            List<ElectricalMarketDatapointStorageRecord> updatedTimeseriesList,
-            List<ElectricalMarketDatapointStorageRecord> existingTimeseries)
+            List<ElectricalMarketDatapointStorageRecord> existingTimeseries,
+            List<ElectricalMarketDatapointStorageRecord> updatedTimeseriesList)
         {
             return existingTimeseries
                 .Where(et => updatedTimeseriesList.Any(ut => et.PointOfTime == ut.PointOfTime))
-                .Select(et => et = TryGetUpdateDatapoint(updatedTimeseriesList, et))
+                .Select(et => updatedTimeseriesList.First(et => et.PointOfTime == et.PointOfTime))
                 .ToList();
-        }
-
-        /// <summary>
-        /// Try to get datapoint from the updated timeseries.
-        /// </summary>
-        /// <param name="updatedTimeseriesList">Timeseries containing (possible) updated datapoints</param>
-        /// <param name="existingTimeseries">Current timeseries</param>
-        /// <exception cref="Exception">This should not happen thanks to the initial filter but added for safety.</exception>
-        private ElectricalMarketDatapointStorageRecord TryGetUpdateDatapoint(
-            List<ElectricalMarketDatapointStorageRecord> updatedTimeseriesList,
-            ElectricalMarketDatapointStorageRecord existingDataPoint)
-        {
-            var datapoint = updatedTimeseriesList
-                .FirstOrDefault(et => et.PointOfTime == existingDataPoint.PointOfTime);
-
-            if (datapoint == null)
-            {
-                throw new Exception("General error!! EC-01: Updating BiddingZone timeseries failed!");
-            }
-
-            return datapoint;
         }
 
         #endregion Helper methods
