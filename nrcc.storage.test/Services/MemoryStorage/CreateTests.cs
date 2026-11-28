@@ -8,7 +8,7 @@ namespace nrcc.storage.test.Services.MemoryCaching
     public class CreateTests
     {
         [Test]
-        public void Creating_with_an_empty_list_should_be_successfull()
+        public void Creating_with_an_empty_list_should_be_successfull_and_return_true_to_indicate_this()
         {
             // arrange
             var memoryCacheMock = Substitute.For<IMemoryCacheWrapper>();
@@ -29,7 +29,7 @@ namespace nrcc.storage.test.Services.MemoryCaching
         }
 
         [Test]
-        public void Creating_with_an_non_empty_list_should_add_it_to_memory_cache()
+        public void Creating_with_an_non_empty_list_should_add_it_to_memory_cache_and_return_true_to_indicate_success()
         {
             // arrange
             var memoryCacheMock = Substitute.For<IMemoryCacheWrapper>();
@@ -70,35 +70,32 @@ namespace nrcc.storage.test.Services.MemoryCaching
         }
 
         [Test]
-        public void Creating_the_same_bidding_zone_twice_should_fail()
+        public void Creating_an_existing_bidding_zone_should_fail_due_to_data_available_and_return_a_false_to_indicate_failure()
         {
             // arrange
             var memoryCacheMock = Substitute.For<IMemoryCacheWrapper>();
             memoryCacheMock.Get(Arg.Any<string>())
-                .Returns(
-                    (List<ElectricalMarketDatapointStorageRecord>?)null,
-                    new List<ElectricalMarketDatapointStorageRecord> {
-                        new ElectricalMarketDatapointStorageRecord
-                        {
-                            PointOfTime = new DateTime(2026,11,29,15,0,0),
-                            ProductionAmount = 31,
-                            ConsumtionAmount = 18,
-                            ExternalFlowList = new List<ElectricalMarketBiddingFlowStorageRecord>()
-                        }
-                    });
+                .Returns(new List<ElectricalMarketDatapointStorageRecord> {
+                    new ElectricalMarketDatapointStorageRecord
+                    {
+                        PointOfTime = new DateTime(2026,11,28,14,0,0),
+                        ProductionAmount = 31,
+                        ConsumtionAmount = 28,
+                        ExternalFlowList = new List<ElectricalMarketBiddingFlowStorageRecord>()
+                    }
+                });
             memoryCacheMock.Create(Arg.Any<string>());
             memoryCacheMock.Set(Arg.Any<string>(), Arg.Any<List<ElectricalMarketDatapointStorageRecord>>());
             var service = new MemoryStorageService(memoryCacheMock);
 
             // act
-            _ = service.TryCreate("TestC", new List<ElectricalMarketDatapointStorageRecord>());
             var state = service.TryCreate("TestC", new List<ElectricalMarketDatapointStorageRecord>());
 
             // assert
             state.Should().BeFalse();
-            memoryCacheMock.Received(2).Get(Arg.Is<string>(a => a == "TestC"));
-            memoryCacheMock.Received(1).Create(Arg.Is<string>(a => a == "TestC"));
-            memoryCacheMock.Received(1).Set(Arg.Is<string>(a => a == "TestC"), Arg.Any<List<ElectricalMarketDatapointStorageRecord>>());
+            memoryCacheMock.Received(1).Get(Arg.Is<string>(a => a == "TestC"));
+            memoryCacheMock.Received(0).Create(Arg.Is<string>(a => a == "TestC"));
+            memoryCacheMock.Received(0).Set(Arg.Is<string>(a => a == "TestC"), Arg.Any<List<ElectricalMarketDatapointStorageRecord>>());
         }
     }
 }
