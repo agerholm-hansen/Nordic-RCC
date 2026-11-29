@@ -5,7 +5,7 @@ using NSubstitute;
 
 namespace nrcc.storage.test.Services.MemoryCaching
 {
-    public class CreateTests
+    public class TryCreateTests
     {
         [Test]
         public void Creating_with_an_empty_list_should_be_successfull_and_return_true_to_indicate_this()
