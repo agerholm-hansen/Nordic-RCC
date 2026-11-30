@@ -59,9 +59,14 @@ namespace nrcc.webapi.MarketController
         [Produces("application/json", Type = typeof(List<BiddingZoneState>))]
         public ActionResult<List<BiddingZoneState>> RetrieveElectricityMarketTimeSeries(string biddingZone, DateTime fromTime, DateTime toTime)
         {
-            var timeSeries = _electricityMarketService.Retrieve(biddingZone, fromTime, toTime);
+            var state = _electricityMarketService.Retrieve(biddingZone, fromTime, toTime);
 
-            return Ok(timeSeries);
+            if (state.IsValid)
+            {
+                return Ok(state.ResponseData);
+            }
+
+            return BadRequest(state.ValidationErrorMessage);
         }
 
         /// <summary>
@@ -74,11 +79,16 @@ namespace nrcc.webapi.MarketController
         [ProducesResponseType(typeof(void), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(string), StatusCodes.Status500InternalServerError)]
-        public ActionResult UpdateElectricityMarketTimeSeries(BiddingZoneEnum biddingZone, [FromBody] List<BiddingZoneState> timeSeries)
+        public ActionResult UpdateElectricityMarketTimeSeries(string biddingZone, [FromBody] List<BiddingZoneState> timeSeries)
         {
-            _electricityMarketService.Update(biddingZone, timeSeries);
+            var state = _electricityMarketService.Update(biddingZone, timeSeries);
 
-            return Ok();
+            if (state.IsValid)
+            {
+                return Ok();
+            }
+
+            return BadRequest(state.ValidationErrorMessage);
         }
 
         /// <summary>
@@ -91,11 +101,16 @@ namespace nrcc.webapi.MarketController
         [ProducesResponseType(typeof(void), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(string), StatusCodes.Status500InternalServerError)]
-        public ActionResult DeleteElectricityMarketTimeSeries(BiddingZoneEnum biddingZone, DateTime fromTime, DateTime toTime)
+        public ActionResult DeleteElectricityMarketTimeSeries(string biddingZone, DateTime fromTime, DateTime toTime)
         {
-            _electricityMarketService.Delete(biddingZone, fromTime, toTime);
+            var state = _electricityMarketService.Delete(biddingZone, fromTime, toTime);
 
-            return Ok();
+            if (state.IsValid)
+            {
+                return Ok();
+            }
+
+            return BadRequest(state.ValidationErrorMessage);
         }
     }
 }

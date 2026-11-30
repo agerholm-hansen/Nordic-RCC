@@ -13,7 +13,7 @@ namespace NRCC.Main.Mappers
                 {
                     PointOfTime = x.PointOfTime,
                     ProductionAmount = x.ProductionUnits,
-                    ConsumtionAmount = x.ConsumtionUnits
+                    ConsumptionAmount = x.ConsumtionUnits
                 };
             }).ToList();
         }
@@ -26,7 +26,7 @@ namespace NRCC.Main.Mappers
                 {
                     PointOfTime = r.PointOfTime,
                     ProductionUnits = r.ProductionAmount,
-                    ConsumtionUnits = r.ConsumtionAmount
+                    ConsumtionUnits = r.ConsumptionAmount
                 };
             }).ToList();
         }

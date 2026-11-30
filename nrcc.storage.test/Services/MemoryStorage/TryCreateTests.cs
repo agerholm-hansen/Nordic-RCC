@@ -46,14 +46,14 @@ namespace nrcc.storage.test.Services.MemoryCaching
                 {
                     PointOfTime = new DateTime(2026,11,28,13,0,0),
                     ProductionAmount = 15,
-                    ConsumtionAmount = 11,
+                    ConsumptionAmount = 11,
                     ExternalFlowList = new List<ElectricalMarketBiddingFlowStorageRecord>()
                 },
                 new ElectricalMarketDatapointStorageRecord
                 {
                     PointOfTime = new DateTime(2026,11,28,13,1,0),
                     ProductionAmount = 21,
-                    ConsumtionAmount = 17,
+                    ConsumptionAmount = 17,
                     ExternalFlowList = new List<ElectricalMarketBiddingFlowStorageRecord>()
                 }
             });
@@ -64,8 +64,8 @@ namespace nrcc.storage.test.Services.MemoryCaching
             memoryCacheMock.Received(1).Create(Arg.Is<string>(a => a == "TestB"));
             memoryCacheMock.Received(1).Set(Arg.Is<string>(a => a == "TestB"), Arg.Is<List<ElectricalMarketDatapointStorageRecord>>(a =>
                 a.Count == 2
-                    && a.FirstOrDefault(x => x.PointOfTime == new DateTime(2026, 11, 28, 13, 0, 0) && x.ProductionAmount == 15 && x.ConsumtionAmount == 11) != null
-                    && a.FirstOrDefault(x => x.PointOfTime == new DateTime(2026, 11, 28, 13, 1, 0) && x.ProductionAmount == 21 && x.ConsumtionAmount == 17) != null
+                    && a.FirstOrDefault(x => x.PointOfTime == new DateTime(2026, 11, 28, 13, 0, 0) && x.ProductionAmount == 15 && x.ConsumptionAmount == 11) != null
+                    && a.FirstOrDefault(x => x.PointOfTime == new DateTime(2026, 11, 28, 13, 1, 0) && x.ProductionAmount == 21 && x.ConsumptionAmount == 17) != null
             ));
         }
 
@@ -80,7 +80,7 @@ namespace nrcc.storage.test.Services.MemoryCaching
                     {
                         PointOfTime = new DateTime(2026,11,28,14,0,0),
                         ProductionAmount = 31,
-                        ConsumtionAmount = 28,
+                        ConsumptionAmount = 28,
                         ExternalFlowList = new List<ElectricalMarketBiddingFlowStorageRecord>()
                     }
                 });

@@ -42,14 +42,16 @@ namespace nrcc.storage.Services
             {
                 return false;
             }
-            existingTimeseries = UpdateExistingDatapoints(existingTimeseries, updatedTimeseriesList);
-            existingTimeseries = AddNewDatapoints(existingTimeseries, updatedTimeseriesList);
+
+            existingTimeseries = existingTimeseries
+                .Where(existingDatapoint => DataPointFound(updatedTimeseriesList, existingDatapoint) == false)
+                .Concat(updatedTimeseriesList)
+                .ToList();
 
             _memoryCache.Set(biddingGrid, existingTimeseries);
 
             return true;
         }
-
 
         public void Delete(string biddingGrid, DateTime fromTime, DateTime toTime)
         {
@@ -62,37 +64,13 @@ namespace nrcc.storage.Services
             _memoryCache.Set(biddingGrid, updatedTimeseries);
         }
 
-        #region Helper methods
+        #region Helpers
 
-        /// <summary>
-        /// Add new datapoints to existing timeseries
-        /// </summary>
-        /// <param name="updatedTimeseriesList">Timeseries containing (possible) updated datapoints</param>
-        /// <param name="existingTimeseries">Current timeseries</param>
-        private static List<ElectricalMarketDatapointStorageRecord> AddNewDatapoints(
-            List<ElectricalMarketDatapointStorageRecord> existingTimeseries,
-            List<ElectricalMarketDatapointStorageRecord> updatedTimeseriesList)
+        private static bool DataPointFound(List<ElectricalMarketDatapointStorageRecord> timeseries, ElectricalMarketDatapointStorageRecord datapoint)
         {
-            return existingTimeseries.Concat(updatedTimeseriesList
-                .Where(ut => existingTimeseries.Any(ut => ut.PointOfTime == ut.PointOfTime) == false))
-                .ToList();
+            return timeseries.Any(et => et.PointOfTime == datapoint.PointOfTime);
         }
 
-        /// <summary>
-        /// Find and updated existing datapoints based on updated timeseries
-        /// </summary>
-        /// <param name="updatedTimeseriesList">Timeseries containing (possible) updated datapoints</param>
-        /// <param name="existingTimeseries">Current timeseries</param>
-        private List<ElectricalMarketDatapointStorageRecord> UpdateExistingDatapoints(
-            List<ElectricalMarketDatapointStorageRecord> existingTimeseries,
-            List<ElectricalMarketDatapointStorageRecord> updatedTimeseriesList)
-        {
-            return existingTimeseries
-                .Where(et => updatedTimeseriesList.Any(ut => et.PointOfTime == ut.PointOfTime))
-                .Select(et => updatedTimeseriesList.First(et => et.PointOfTime == et.PointOfTime))
-                .ToList();
-        }
-
-        #endregion Helper methods
+        #endregion Helpers
     }
 }

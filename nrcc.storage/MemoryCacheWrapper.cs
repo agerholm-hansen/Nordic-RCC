@@ -22,12 +22,12 @@ namespace nrcc.storage
 
         public List<ElectricalMarketDatapointStorageRecord>? Get(string biddingZone)
         {
-            return _memoryCache.Get<List<ElectricalMarketDatapointStorageRecord>?>(biddingZone);
+            return _memoryCache.TryGetValue<List<ElectricalMarketDatapointStorageRecord>?>(biddingZone, out var records) ? records : null;
         }
 
         public bool Contains(string biddingZone)
         {
-            return _memoryCache.TryGetValue<List<ElectricalMarketDatapointStorageRecord>?>(biddingZone, out _);
+            return _memoryCache.TryGetValue<List<ElectricalMarketDatapointStorageRecord>?>(biddingZone, out _);     // TODO : Simplify to use Get
         }
 
         public void Set(string biddingZone, List<ElectricalMarketDatapointStorageRecord> timeseries)

@@ -24,13 +24,13 @@ namespace nrcc.storage.test.Services.MemoryCaching
                 {
                     PointOfTime = new DateTime(2026,11,28,12,0,0),
                     ProductionAmount = 2,
-                    ConsumtionAmount = 1
+                    ConsumptionAmount = 1
                 },
                 new ElectricalMarketDatapointStorageRecord
                 {
                     PointOfTime = new DateTime(2026,11,28,12,1,0),
                     ProductionAmount = 4,
-                    ConsumtionAmount = 2
+                    ConsumptionAmount = 2
                 }
             });
             var stored = service.Read("TestA", new DateTime(2026, 11, 28, 12, 0, 0), new DateTime(2026, 11, 28, 12, 1, 0));
@@ -38,8 +38,8 @@ namespace nrcc.storage.test.Services.MemoryCaching
             // assert
             stored.Should().NotBeNull();
             stored.Should().HaveCount(2);
-            stored.Should().Contain(x => x.PointOfTime == new DateTime(2026, 11, 28, 12, 0, 0) && x.ProductionAmount == 2 && x.ConsumtionAmount == 1);
-            stored.Should().Contain(x => x.PointOfTime == new DateTime(2026, 11, 28, 12, 1, 0) && x.ProductionAmount == 4 && x.ConsumtionAmount == 2);
+            stored.Should().Contain(x => x.PointOfTime == new DateTime(2026, 11, 28, 12, 0, 0) && x.ProductionAmount == 2 && x.ConsumptionAmount == 1);
+            stored.Should().Contain(x => x.PointOfTime == new DateTime(2026, 11, 28, 12, 1, 0) && x.ProductionAmount == 4 && x.ConsumptionAmount == 2);
         }
     }
 }

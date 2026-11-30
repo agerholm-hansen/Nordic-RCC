@@ -35,12 +35,16 @@ namespace nrcc.main.Services
             return _director.Execute(handler);
         }
 
-        public void Update(BiddingZoneEnum BiddingZone, List<BiddingZoneState> timeSeries)
+        public ResponseState Update(string biddingZone, List<BiddingZoneState> timeSeries)
         {
+            var handler = new UpdateStatehandler(_storageService, _stateMapper);
+            handler.Initialize(biddingZone, timeSeries);
+            return _director.Execute(handler);
         }
 
-        public void Delete(BiddingZoneEnum BiddingZone, DateTime fromTime, DateTime toTime)
+        public ResponseState Delete(string BiddingZone, DateTime fromTime, DateTime toTime)
         {
+            return new ResponseState();
         }
     }
 }
