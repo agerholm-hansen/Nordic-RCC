@@ -4,24 +4,14 @@ using NRCC.ElectricalMarket.Helpers;
 
 namespace NRCC.ElectricalMarket.Models
 {
-    [JsonConverter(typeof(DefeaultingJsonStringEnumConverter))]
+    [JsonConverter(typeof(DefeaultingJsonStringEnumConverter<BiddingZoneEnum>))]
     public enum BiddingZoneEnum
     {
-        Unknown,
-
-        [EnumMember(Value = "Zone-A")]
-        ZoneA,
-
-        [EnumMember(Value = "Zone-B")]
-        ZoneB,
-
-        [EnumMember(Value = "Zone-C")]
-        ZoneC,
-
-        [EnumMember(Value = "Zone-D")]
-        ZoneD,
-
-        [EnumMember(Value = "Zone-E")]
-        ZoneE
+        Unknown = 0,
+        ZoneA = 1,
+        ZoneB = 2,
+        ZoneC = 3,
+        ZoneD = 4,
+        ZoneE = 5
     }
 }

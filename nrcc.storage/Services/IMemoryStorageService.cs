@@ -20,7 +20,7 @@ namespace nrcc.storage.Services
         /// <param name="fromTime">Initial time for the timeseries</param>
         /// <param name="toTime">Final time for the timeseries</param>
         /// <returns>Timeseries for the bidding zone</returns>
-        List<ElectricalMarketDatapointStorageRecord>? Read(string biddingGrid, DateTime fromTime, DateTime toTime);
+        List<ElectricalMarketDatapointStorageRecord> Read(string biddingGrid, DateTime fromTime, DateTime toTime);
 
         /// <summary>
         /// Try to create a new timeseries for the specified Bidding grid.

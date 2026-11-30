@@ -7,9 +7,9 @@ namespace NRCC.ElectricalMarket.Models
     {
         public BiddingZone()
         {
-            TimeSeriesDataList = new List<BiddingZoneState>();
+            StateList = new List<BiddingZoneState>();
         }
 
-        public List<BiddingZoneState> TimeSeriesDataList { get; set; }
+        public List<BiddingZoneState> StateList { get; set; }
     }
 }

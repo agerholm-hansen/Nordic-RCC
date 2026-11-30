@@ -1,16 +1,38 @@
+using nrcc.storage.Services;
 using NRCC.ElectricalMarket.Models;
+using NRCC.Main.Mappers;
+using NRCC.Main.Models;
+using NRCC.Main.Services.ElectricityMarketHandlers;
 
 namespace nrcc.main.Services
 {
+
+
     public class ElectricityMarketService : IElectricityMarketService
     {
-        public void Create(BiddingZoneEnum BiddingZone, List<BiddingZoneState> timeSeries)
+        private readonly IMemoryStorageService _storageService;
+        private readonly IBiddingZoneStateMapper _stateMapper;
+        private readonly IElectricityMarketDirector _director;
+
+        public ElectricityMarketService(IMemoryStorageService storageService, IBiddingZoneStateMapper stateMapper, IElectricityMarketDirector director)
         {
+            _storageService = storageService;
+            _stateMapper = stateMapper;
+            _director = director;
         }
 
-        public List<BiddingZoneState> Retrieve(BiddingZoneEnum BiddingZone, DateTime fromTime, DateTime toTime)
+        public ResponseState Create(string biddingZone, List<BiddingZoneState> timeSeries)
         {
-            return new List<BiddingZoneState>();
+            var handler = new CreateStateHandler(_storageService, _stateMapper);
+            handler.Initialize(biddingZone, timeSeries);
+            return _director.Execute(handler);
+        }
+
+        public ResponseState<List<BiddingZoneState>> Retrieve(string biddingZone, DateTime fromTime, DateTime toTime)
+        {
+            var handler = new RetrieveStatehandler(_storageService, _stateMapper);
+            handler.Initialize(biddingZone, fromTime, toTime);
+            return _director.Execute(handler);
         }
 
         public void Update(BiddingZoneEnum BiddingZone, List<BiddingZoneState> timeSeries)

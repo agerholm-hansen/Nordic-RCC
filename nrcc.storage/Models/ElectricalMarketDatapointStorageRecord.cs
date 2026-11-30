@@ -8,8 +8,8 @@ namespace nrcc.storage.Models
         }
 
         public DateTime PointOfTime { get; set; }
-        public decimal ProductionAmount { get; set; }
-        public decimal ConsumtionAmount { get; set; }
+        public int ProductionAmount { get; set; }
+        public int ConsumtionAmount { get; set; }
         public List<ElectricalMarketBiddingFlowStorageRecord> ExternalFlowList { get; set; }
     }
 }

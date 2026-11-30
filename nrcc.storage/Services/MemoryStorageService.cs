@@ -15,8 +15,7 @@ namespace nrcc.storage.Services
 
         public bool TryCreate(string biddingGrid, List<ElectricalMarketDatapointStorageRecord> newTimeseriesList)
         {
-            var existingTimeseries = _memoryCache.Get(biddingGrid);
-            if (existingTimeseries != null)
+            if (_memoryCache.Contains(biddingGrid))
             {
                 return false;
             }

@@ -34,6 +34,13 @@ namespace nrcc.storage
         List<ElectricalMarketDatapointStorageRecord>? Get(string biddingZone);
 
         /// <summary>
+        /// Check if bidding zone already exists
+        /// </summary>
+        /// <param name="biddingZone">Name of bidding zone</param>
+        /// <returns>True if bidding zone exists</returns>
+        bool Contains(string biddingZone);
+
+        /// <summary>
         /// Set the full timeseries for the bidding zone. 
         /// The new timeseries will replace the existing one completely.
         /// </summary>

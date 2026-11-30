@@ -8,11 +8,11 @@ namespace nrcc.storage
     /// </summary>
     public class MemoryCacheWrapper : IMemoryCacheWrapper
     {
-        private readonly IMemoryCache _memoryCache;
+        private readonly MemoryCache _memoryCache;
 
-        public MemoryCacheWrapper(IMemoryCache memoryCache)
+        public MemoryCacheWrapper()
         {
-            _memoryCache = memoryCache;
+            _memoryCache = new MemoryCache(new MemoryCacheOptions());
         }
 
         public void Create(string biddingZone)
@@ -23,6 +23,11 @@ namespace nrcc.storage
         public List<ElectricalMarketDatapointStorageRecord>? Get(string biddingZone)
         {
             return _memoryCache.Get<List<ElectricalMarketDatapointStorageRecord>?>(biddingZone);
+        }
+
+        public bool Contains(string biddingZone)
+        {
+            return _memoryCache.TryGetValue<List<ElectricalMarketDatapointStorageRecord>?>(biddingZone, out _);
         }
 
         public void Set(string biddingZone, List<ElectricalMarketDatapointStorageRecord> timeseries)

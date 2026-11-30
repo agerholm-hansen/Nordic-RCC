@@ -4,14 +4,14 @@ using NRCC.ElectricalMarket.Models;
 
 namespace NRCC.ElectricalMarket.Helpers
 {
-    public class DefeaultingJsonStringEnumConverter : JsonConverter<BiddingZoneEnum>
+    public class DefeaultingJsonStringEnumConverter<T> : JsonConverter<T> where T : struct, Enum
     {
-        public override BiddingZoneEnum Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        public override T Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
         {
-            return Enum.TryParse(reader.GetString(), true, out BiddingZoneEnum result) ? result : BiddingZoneEnum.Unknown;
+            return Enum.TryParse(reader.GetString(), true, out T result) ? result : default;
         }
 
-        public override void Write(Utf8JsonWriter writer, BiddingZoneEnum value, JsonSerializerOptions options)
+        public override void Write(Utf8JsonWriter writer, T value, JsonSerializerOptions options)
         {
             writer.WriteStringValue(value.ToString());
         }
