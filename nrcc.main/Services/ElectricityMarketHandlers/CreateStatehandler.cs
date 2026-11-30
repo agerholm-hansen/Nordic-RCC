@@ -44,14 +44,6 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
             };
         }
 
-        public ResponseState Report()
-        {
-            return new ResponseState
-            {
-                IsValid = true
-            };
-        }
-
         public ResponseState Validate()
         {
             if (BiddingZoneIsMissing())
@@ -72,7 +64,7 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
 
         #region Helpers
 
-        private static ResponseState UnexpectedDateTimeFormat()
+        private ResponseState UnexpectedDateTimeFormat()
         {
             return new ResponseState
             {
@@ -82,7 +74,7 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
             };
         }
 
-        private static ResponseState MissingBiddingZoneState()
+        private ResponseState MissingBiddingZoneState()
         {
             return new ResponseState
             {
