@@ -101,9 +101,8 @@ namespace nrcc.storage.test.Services.MemoryCaching
             // assert
             state.Should().BeTrue();
             memoryCacheMock.Received(1).Get(Arg.Is<string>(a => a == "TestC"));
-            memoryCacheMock.Received(1).Set(Arg.Is<string>(a => a == "TestC"), Arg.Is<List<ElectricalMarketDatapointStorageRecord>>(a => a.Count == 2));
-            memoryCacheMock.Received(1).Set(Arg.Is<string>(a => a == "TestC"), Arg.Is<List<ElectricalMarketDatapointStorageRecord>>(a =>
-                a.FirstOrDefault(x => x.PointOfTime == new DateTime(2026, 11, 28, 13, 0, 0) && x.ProductionAmount == 12 && x.ConsumptionAmount == 10) != null
+            memoryCacheMock.Received(1).Set(Arg.Is<string>(a => a == "TestC"), Arg.Is<List<ElectricalMarketDatapointStorageRecord>>(a => a.Count == 2
+                && a.FirstOrDefault(x => x.PointOfTime == new DateTime(2026, 11, 28, 13, 0, 0) && x.ProductionAmount == 12 && x.ConsumptionAmount == 10) != null
                 && a.FirstOrDefault(x => x.PointOfTime == new DateTime(2026, 11, 28, 14, 0, 0) && x.ProductionAmount == 14 && x.ConsumptionAmount == 11) != null
             ));
         }
