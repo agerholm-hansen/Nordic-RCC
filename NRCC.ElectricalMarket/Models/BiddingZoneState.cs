@@ -1,4 +1,4 @@
-namespace nrcc.main.Models
+namespace NRCC.ElectricalMarket.Models
 {
     /// <summary>
     /// Market data point for the time series

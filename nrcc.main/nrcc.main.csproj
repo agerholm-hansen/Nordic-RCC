@@ -2,6 +2,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\nrcc.storage\nrcc.storage.csproj" />
+    <ProjectReference Include="..\NRCC.ElectricalMarket\NRCC.ElectricalMarket.csproj" />
   </ItemGroup>
 
   <PropertyGroup>

@@ -1,7 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using NRCC.ElectricalMarket.Models;
 
-namespace nrcc.main.Helpers
+namespace NRCC.ElectricalMarket.Helpers
 {
     public class DefeaultingJsonStringEnumConverter : JsonConverter<BiddingZoneEnum>
     {

@@ -1,4 +1,4 @@
-namespace nrcc.main.Models
+namespace NRCC.ElectricalMarket.Models
 {
     /// <summary>
     /// Single time zone with its timeeries
@@ -10,7 +10,6 @@ namespace nrcc.main.Models
             TimeSeriesDataList = new List<BiddingZoneState>();
         }
 
-        public BiddingZoneEnum Name { get; set; }
         public List<BiddingZoneState> TimeSeriesDataList { get; set; }
     }
 }

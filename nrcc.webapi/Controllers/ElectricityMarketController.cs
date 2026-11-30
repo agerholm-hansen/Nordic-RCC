@@ -1,10 +1,13 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using nrcc.main.Models;
 using nrcc.main.Services;
+using NRCC.ElectricalMarket.Models;
 
 namespace nrcc.webapi.MarketController
 {
+    /// <summary>
+    /// ELectricity market unit production, consumption and flow for bidding zones
+    /// </summary>
     [Route("api/[controller]")]
     [ApiController]
     public class ElectricityMarketController : ControllerBase
@@ -27,7 +30,7 @@ namespace nrcc.webapi.MarketController
         [ProducesResponseType(typeof(void), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(string), StatusCodes.Status500InternalServerError)]
-        public ActionResult CreateElectricityMarketTimeSeries(string biddingZone, [FromBody] List<BiddingZoneState> timeSeries)
+        public ActionResult CreateElectricityMarketTimeSeries(BiddingZoneEnum biddingZone, [FromBody] List<BiddingZoneState> timeSeries)
         {
             _electricityMarketService.Create(biddingZone, timeSeries);
 
@@ -43,7 +46,7 @@ namespace nrcc.webapi.MarketController
         [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(string), StatusCodes.Status500InternalServerError)]
         [Produces("application/json", Type = typeof(List<BiddingZoneState>))]
-        public ActionResult<List<BiddingZoneState>> RetrieveElectricityMarketTimeSeries(string biddingZone, DateTime fromTime, DateTime toTime)
+        public ActionResult<List<BiddingZoneState>> RetrieveElectricityMarketTimeSeries(BiddingZoneEnum biddingZone, DateTime fromTime, DateTime toTime)
         {
             var timeSeries = _electricityMarketService.Retrieve(biddingZone, fromTime, toTime);
 
@@ -60,7 +63,7 @@ namespace nrcc.webapi.MarketController
         [ProducesResponseType(typeof(void), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(string), StatusCodes.Status500InternalServerError)]
-        public ActionResult UpdateElectricityMarketTimeSeries(string biddingZone, [FromBody] List<BiddingZoneState> timeSeries)
+        public ActionResult UpdateElectricityMarketTimeSeries(BiddingZoneEnum biddingZone, [FromBody] List<BiddingZoneState> timeSeries)
         {
             _electricityMarketService.Update(biddingZone, timeSeries);
 
@@ -75,7 +78,7 @@ namespace nrcc.webapi.MarketController
         [ProducesResponseType(typeof(void), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(string), StatusCodes.Status500InternalServerError)]
-        public ActionResult DeleteElectricityMarketTimeSeries(string biddingZone, DateTime fromTime, DateTime toTime)
+        public ActionResult DeleteElectricityMarketTimeSeries(BiddingZoneEnum biddingZone, DateTime fromTime, DateTime toTime)
         {
             _electricityMarketService.Delete(biddingZone, fromTime, toTime);
 

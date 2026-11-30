@@ -1,4 +1,4 @@
-namespace nrcc.main.Models
+namespace NRCC.ElectricalMarket.Models
 {
     /// <summary>
     /// Full report for bidding zone including timeeries for flow and availabel units
