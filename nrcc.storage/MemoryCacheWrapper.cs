@@ -27,7 +27,7 @@ namespace nrcc.storage
 
         public bool Contains(string biddingZone)
         {
-            return _memoryCache.TryGetValue<List<ElectricalMarketDatapointStorageRecord>?>(biddingZone, out _);     // TODO : Simplify to use Get
+            return Get(biddingZone) != null;
         }
 
         public void Set(string biddingZone, List<ElectricalMarketDatapointStorageRecord> timeseries)
