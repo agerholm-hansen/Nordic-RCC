@@ -12,8 +12,7 @@ namespace nrcc.storage.test.Services.MemoryCaching
         {
             // arrange
             var memoryCacheMock = Substitute.For<IMemoryCacheWrapper>();
-            memoryCacheMock.Get(Arg.Any<string>())
-                .Returns((List<ElectricalMarketDatapointStorageRecord>?)null);
+            memoryCacheMock.Contains(Arg.Any<string>()).Returns(false);
             memoryCacheMock.Create(Arg.Any<string>());
             memoryCacheMock.Set(Arg.Any<string>(), Arg.Any<List<ElectricalMarketDatapointStorageRecord>>());
             var service = new MemoryStorageService(memoryCacheMock);
@@ -23,7 +22,7 @@ namespace nrcc.storage.test.Services.MemoryCaching
 
             // assert
             state.Should().BeTrue();
-            memoryCacheMock.Received(1).Get(Arg.Is<string>(a => a == "TestA"));
+            memoryCacheMock.Received(1).Contains(Arg.Is<string>(a => a == "TestA"));
             memoryCacheMock.Received(1).Create(Arg.Is<string>(a => a == "TestA"));
             memoryCacheMock.Received(1).Set(Arg.Is<string>(a => a == "TestA"), Arg.Is<List<ElectricalMarketDatapointStorageRecord>>(a => a.Count == 0));
         }
@@ -33,8 +32,7 @@ namespace nrcc.storage.test.Services.MemoryCaching
         {
             // arrange
             var memoryCacheMock = Substitute.For<IMemoryCacheWrapper>();
-            memoryCacheMock.Get(Arg.Any<string>())
-                .Returns((List<ElectricalMarketDatapointStorageRecord>?)null);
+            memoryCacheMock.Contains(Arg.Any<string>()).Returns(false);
             memoryCacheMock.Create(Arg.Any<string>());
             memoryCacheMock.Set(Arg.Any<string>(), Arg.Any<List<ElectricalMarketDatapointStorageRecord>>());
             var service = new MemoryStorageService(memoryCacheMock);
@@ -60,7 +58,7 @@ namespace nrcc.storage.test.Services.MemoryCaching
 
             // assert
             state.Should().BeTrue();
-            memoryCacheMock.Received(1).Get(Arg.Is<string>(a => a == "TestB"));
+            memoryCacheMock.Received(1).Contains(Arg.Is<string>(a => a == "TestB"));
             memoryCacheMock.Received(1).Create(Arg.Is<string>(a => a == "TestB"));
             memoryCacheMock.Received(1).Set(Arg.Is<string>(a => a == "TestB"), Arg.Is<List<ElectricalMarketDatapointStorageRecord>>(a =>
                 a.Count == 2
@@ -74,16 +72,7 @@ namespace nrcc.storage.test.Services.MemoryCaching
         {
             // arrange
             var memoryCacheMock = Substitute.For<IMemoryCacheWrapper>();
-            memoryCacheMock.Get(Arg.Any<string>())
-                .Returns(new List<ElectricalMarketDatapointStorageRecord> {
-                    new ElectricalMarketDatapointStorageRecord
-                    {
-                        PointOfTime = new DateTime(2026,11,28,14,0,0),
-                        ProductionAmount = 31,
-                        ConsumptionAmount = 28,
-                        ExternalFlowList = new List<ElectricalMarketBiddingFlowStorageRecord>()
-                    }
-                });
+            memoryCacheMock.Contains(Arg.Any<string>()).Returns(true);
             memoryCacheMock.Create(Arg.Any<string>());
             memoryCacheMock.Set(Arg.Any<string>(), Arg.Any<List<ElectricalMarketDatapointStorageRecord>>());
             var service = new MemoryStorageService(memoryCacheMock);
@@ -93,7 +82,7 @@ namespace nrcc.storage.test.Services.MemoryCaching
 
             // assert
             state.Should().BeFalse();
-            memoryCacheMock.Received(1).Get(Arg.Is<string>(a => a == "TestC"));
+            memoryCacheMock.Received(1).Contains(Arg.Is<string>(a => a == "TestC"));
             memoryCacheMock.Received(0).Create(Arg.Any<string>());
             memoryCacheMock.Received(0).Set(Arg.Any<string>(), Arg.Any<List<ElectricalMarketDatapointStorageRecord>>());
         }

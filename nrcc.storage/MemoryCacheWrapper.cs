@@ -6,7 +6,7 @@ namespace nrcc.storage
     /// <summary>
     /// <inheritdoc />
     /// </summary>
-    public class MemoryCacheWrapper : IMemoryCacheWrapper
+    public class MemoryCacheWrapper : IMemoryCacheWrapper, IDisposable
     {
         private readonly MemoryCache _memoryCache;
 
@@ -33,6 +33,14 @@ namespace nrcc.storage
         public void Set(string biddingZone, List<ElectricalMarketDatapointStorageRecord> timeseries)
         {
             _memoryCache.Set(biddingZone, timeseries);
+        }
+
+        public void Dispose()
+        {
+            if (_memoryCache != null)
+            {
+                _memoryCache.Dispose();
+            }
         }
     }
 }
