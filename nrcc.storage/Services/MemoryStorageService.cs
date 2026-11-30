@@ -58,7 +58,7 @@ namespace nrcc.storage.Services
             var existingTimeseries = _memoryCache.Get(biddingGrid) ?? new List<ElectricalMarketDatapointStorageRecord>();
 
             var updatedTimeseries = existingTimeseries
-                .Where(datapoint => datapoint.PointOfTime <= fromTime || datapoint.PointOfTime >= toTime)
+                .Where(datapoint => datapoint.PointOfTime < fromTime || datapoint.PointOfTime > toTime)
                 .ToList();
 
             _memoryCache.Set(biddingGrid, updatedTimeseries);

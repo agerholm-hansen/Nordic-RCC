@@ -42,9 +42,11 @@ namespace nrcc.main.Services
             return _director.Execute(handler);
         }
 
-        public ResponseState Delete(string BiddingZone, DateTime fromTime, DateTime toTime)
+        public ResponseState Delete(string biddingZone, DateTime fromTime, DateTime toTime)
         {
-            return new ResponseState();
+            var handler = new DeleteStatehandler(_storageService);
+            handler.Initialize(biddingZone, fromTime, toTime);
+            return _director.Execute(handler);
         }
     }
 }
