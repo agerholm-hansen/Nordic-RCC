@@ -27,7 +27,7 @@ namespace nrcc.webapi.MarketController
         [ProducesResponseType(typeof(void), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(string), StatusCodes.Status500InternalServerError)]
-        public ActionResult CreateElectricityMarketTimeSeries(string biddingZone, [FromBody] List<ElectricityMarketDataPoint> timeSeries)
+        public ActionResult CreateElectricityMarketTimeSeries(string biddingZone, [FromBody] List<BiddingZoneState> timeSeries)
         {
             _electricityMarketService.Create(biddingZone, timeSeries);
 
@@ -39,11 +39,11 @@ namespace nrcc.webapi.MarketController
         /// </summary>
         /// <param name="biddingZone">Unique string label representing the bidding zone</param>
         [HttpGet("time-series/{biddingZone}/{fromTime}/{toTime}")]
-        [ProducesResponseType(typeof(List<ElectricityMarketDataPoint>), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(List<BiddingZoneState>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(string), StatusCodes.Status500InternalServerError)]
-        [Produces("application/json", Type = typeof(List<ElectricityMarketDataPoint>))]
-        public ActionResult<List<ElectricityMarketDataPoint>> RetrieveElectricityMarketTimeSeries(string biddingZone, DateTime fromTime, DateTime toTime)
+        [Produces("application/json", Type = typeof(List<BiddingZoneState>))]
+        public ActionResult<List<BiddingZoneState>> RetrieveElectricityMarketTimeSeries(string biddingZone, DateTime fromTime, DateTime toTime)
         {
             var timeSeries = _electricityMarketService.Retrieve(biddingZone, fromTime, toTime);
 
@@ -60,7 +60,7 @@ namespace nrcc.webapi.MarketController
         [ProducesResponseType(typeof(void), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(string), StatusCodes.Status500InternalServerError)]
-        public ActionResult UpdateElectricityMarketTimeSeries(string biddingZone, [FromBody] List<ElectricityMarketDataPoint> timeSeries)
+        public ActionResult UpdateElectricityMarketTimeSeries(string biddingZone, [FromBody] List<BiddingZoneState> timeSeries)
         {
             _electricityMarketService.Update(biddingZone, timeSeries);
 

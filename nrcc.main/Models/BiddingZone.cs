@@ -7,10 +7,10 @@ namespace nrcc.main.Models
     {
         public BiddingZone()
         {
-            TimeSeriesDataList = new ElectricityMarketDataPoint();
+            TimeSeriesDataList = new List<BiddingZoneState>();
         }
 
-        public required string Name { get; set; }
-        public ElectricityMarketDataPoint TimeSeriesDataList { get; set; }
+        public BiddingZoneEnum Name { get; set; }
+        public List<BiddingZoneState> TimeSeriesDataList { get; set; }
     }
 }

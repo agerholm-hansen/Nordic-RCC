@@ -4,16 +4,16 @@ namespace nrcc.main.Services
 {
     public class ElectricityMarketService : IElectricityMarketService
     {
-        public void Create(string BiddingZone, List<ElectricityMarketDataPoint> timeSeries)
+        public void Create(string BiddingZone, List<BiddingZoneState> timeSeries)
         {
         }
 
-        public List<ElectricityMarketDataPoint> Retrieve(string BiddingZone, DateTime fromTime, DateTime toTime)
+        public List<BiddingZoneState> Retrieve(string BiddingZone, DateTime fromTime, DateTime toTime)
         {
-            return new List<ElectricityMarketDataPoint>();
+            return new List<BiddingZoneState>();
         }
 
-        public void Update(string BiddingZone, List<ElectricityMarketDataPoint> timeSeries)
+        public void Update(string BiddingZone, List<BiddingZoneState> timeSeries)
         {
         }
 
