@@ -13,6 +13,11 @@ namespace NRCC.Storage.Services
             _memoryCache = memoryCache;
         }
 
+        public List<string> BiddingZoneMasterdata()
+        {
+            return _memoryCache.BiddingZoneEntries();
+        }
+
         public bool TryCreate(string biddingGrid, List<ElectricalMarketDatapointStorageRecord> newTimeseriesList)
         {
             if (_memoryCache.Contains(biddingGrid))

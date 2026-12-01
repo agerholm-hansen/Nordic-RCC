@@ -10,6 +10,7 @@ namespace NRCC.Storage
     public class MemoryCacheWrapper : IMemoryCacheWrapper, IDisposable
     {
         private readonly MemoryCache _memoryCache;
+        private MasterdataConfig _masterdata;
 
         public MemoryCacheWrapper(IMasterdataService masterdataService)
         {
@@ -22,11 +23,18 @@ namespace NRCC.Storage
             {
                 Create(bz);
             }
+
+            // Hack. issue with some memory caching functionality
+            _masterdata = new MasterdataConfig
+            {
+                BiddingZones = masterdata.BiddingZones
+            };
         }
 
-        public List<string> Entries()
+        public List<string> BiddingZoneEntries()
         {
-            return _memoryCache.Keys.Select(x => (string)x).ToList();
+            // return _memoryCache.Keys.Select(x => (string)x).ToList();        // Todo: Debug this. Always returns empty
+            return _masterdata.BiddingZones;
         }
 
         public void Create(string biddingZone)

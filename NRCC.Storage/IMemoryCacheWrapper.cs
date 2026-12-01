@@ -9,6 +9,12 @@ namespace NRCC.Storage
     public interface IMemoryCacheWrapper
     {
         /// <summary>
+        /// Return list on bidding zones
+        /// </summary>
+        /// <returns></returns>
+        List<string> BiddingZoneEntries();
+
+        /// <summary>
         /// Create empty record for specified bidding zone.
         /// </summary>
         /// <param name="biddingZone">Name of bidding zone</param>

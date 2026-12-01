@@ -23,6 +23,24 @@ namespace nrcc.webapi.MarketController
         }
 
         /// <summary>
+        /// Get list of available bidding zones
+        /// </summary>
+        [HttpGet("bidding-zone")]
+        [ProducesResponseType(typeof(void), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(string), StatusCodes.Status500InternalServerError)]
+        public ActionResult CreateElectricityMarketTimeSeries()
+        {
+            var state = _electricityMarketService.GetBiddingZoneMasterdata();
+
+            if (state.IsReady)
+            {
+                return Ok(state.ResponseData);
+            }
+
+            return DetermineUnsuccessfullActionResult(state);
+        }
+
+        /// <summary>
         /// Create timeseries for a specific BiddingZone within a timespan
         /// </summary>
         /// <param name="biddingZone">Unique string label representing the bidding zone</param>

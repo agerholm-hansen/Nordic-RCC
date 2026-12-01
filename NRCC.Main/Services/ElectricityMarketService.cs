@@ -6,8 +6,6 @@ using NRCC.Main.Services.ElectricityMarketHandlers;
 
 namespace NRCC.Main.Services
 {
-
-
     public class ElectricityMarketService : IElectricityMarketService
     {
         private readonly IMemoryStorageService _storageService;
@@ -19,6 +17,13 @@ namespace NRCC.Main.Services
             _storageService = storageService;
             _stateMapper = stateMapper;
             _director = director;
+        }
+
+        public ResponseState<List<string>> GetBiddingZoneMasterdata()
+        {
+            var handler = new GetBiddingZoneListHandler(_storageService, _stateMapper);
+            handler.Initialize();
+            return _director.Execute(handler);
         }
 
         public ResponseState Create(string biddingZone, List<BiddingZoneSource> timeSeries)

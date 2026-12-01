@@ -5,6 +5,12 @@ namespace NRCC.Storage.Services
     public interface IMemoryStorageService
     {
         /// <summary>
+        /// List of bidding zones in masterdata
+        /// </summary>
+        /// <returns></returns>
+        List<string> BiddingZoneMasterdata();
+
+        /// <summary>
         /// Delete datapoints with a timespan for a bidding zone 
         /// </summary>
         /// <param name="biddingGrid">String representing the name of the Bidding grid</param>
