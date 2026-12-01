@@ -2,6 +2,7 @@ using FluentAssertions;
 using NRCC.Storage;
 using NRCC.Storage.Models;
 using NRCC.Storage.Services;
+using NSubstitute;
 
 namespace nrcc.storage.test.Services.MemoryCaching
 {
@@ -15,7 +16,9 @@ namespace nrcc.storage.test.Services.MemoryCaching
         public void Creating_and_reading_to_the_memory_cache_successfully_will_cover_basic_set_and_get_functionality()
         {
             // arrange
-            var service = new MemoryStorageService(new MemoryCacheWrapper(new MasterdataService()));
+            var masterdataMock = Substitute.For<IMasterdataService>();
+            masterdataMock.GetMasterdata().Returns(new MasterdataConfig());
+            var service = new MemoryStorageService(new MemoryCacheWrapper(masterdataMock));
 
             // act
             service.TryCreate("TestA", new List<ElectricalMarketDatapointStorageRecord>

@@ -40,17 +40,17 @@ namespace NRCC.Main.Services
             return _director.Execute(handler);
         }
 
-        public ResponseState Update(string biddingZone, List<BiddingZoneSource> timeSeries)
+        public ResponseState Update(string biddingZone, BiddingZoneSource datapoint)
         {
             var handler = new UpdateHandler(_storageService, _stateMapper);
-            handler.Initialize(biddingZone, timeSeries);
+            handler.Initialize(biddingZone, datapoint);
             return _director.Execute(handler);
         }
 
-        public ResponseState Update(string fromBiddingZone, string toBiddingZone, BiddingZoneFlowRequest flowRequest)
+        public ResponseState Update(string biddingZone, BiddingZoneFlowRequest flowRequest)
         {
             var handler = new UpdateFlowHandler(_storageService, _stateMapper);
-            handler.Initialize(fromBiddingZone, toBiddingZone, flowRequest);
+            handler.Initialize(biddingZone, flowRequest);
             return _director.Execute(handler);
         }
 

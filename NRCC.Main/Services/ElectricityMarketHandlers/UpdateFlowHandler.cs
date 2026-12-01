@@ -12,7 +12,6 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
         private readonly IMemoryStorageService _storageService;
         private readonly IBiddingZoneStateMapper _stateMapper;
         private string _sourceBiddingZone = "";
-        private string _destinationBiddingZone = "";
         private BiddingZoneFlowRequest _flowDatapoint;
 
         public UpdateFlowHandler(IMemoryStorageService storageService, IBiddingZoneStateMapper stateMapper)
@@ -21,17 +20,16 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
             _stateMapper = stateMapper;
         }
 
-        public void Initialize(string sourceBiddingZone, string destinationBiddingZone, BiddingZoneFlowRequest flowDatapoint)
+        public void Initialize(string biddingZone, BiddingZoneFlowRequest flowDatapoint)
         {
-            _sourceBiddingZone = sourceBiddingZone;
-            _destinationBiddingZone = destinationBiddingZone;
+            _sourceBiddingZone = biddingZone;
             _flowDatapoint = flowDatapoint;
         }
 
         public ResponseState Perform()
         {
             var sourceDatapoint = _stateMapper.MapToBusiness(_storageService.Read(_sourceBiddingZone, _flowDatapoint.PointOfTime, _flowDatapoint.PointOfTime)).FirstOrDefault();
-            var destinationDatapoint = _stateMapper.MapToBusiness(_storageService.Read(_destinationBiddingZone, _flowDatapoint.PointOfTime, _flowDatapoint.PointOfTime)).FirstOrDefault();
+            var destinationDatapoint = _stateMapper.MapToBusiness(_storageService.Read(_flowDatapoint.SourceBiddingZone, _flowDatapoint.PointOfTime, _flowDatapoint.PointOfTime)).FirstOrDefault();
 
             if (ValidateFlowFromStorage(sourceDatapoint, destinationDatapoint, out var responseStateReadStorage) == false)
             {
@@ -101,7 +99,7 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
 
         private bool BiddingZoneIsMissing()
         {
-            return string.IsNullOrEmpty(_sourceBiddingZone) || string.IsNullOrEmpty(_destinationBiddingZone);
+            return string.IsNullOrEmpty(_sourceBiddingZone) || string.IsNullOrEmpty(_flowDatapoint.SourceBiddingZone);
         }
 
         private bool TimeIsInWholeHours()
@@ -112,17 +110,17 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
         private bool TryUpdateAll(ElectricalMarketDatapointStorageRecord sourceDatapoint, ElectricalMarketDatapointStorageRecord destinationDatapoint)
         {
             return _storageService.TryUpdate(_sourceBiddingZone!, new List<ElectricalMarketDatapointStorageRecord> { sourceDatapoint }) &&
-                        _storageService.TryUpdate(_destinationBiddingZone!, new List<ElectricalMarketDatapointStorageRecord> { destinationDatapoint });
+                        _storageService.TryUpdate(_flowDatapoint.SourceBiddingZone!, new List<ElectricalMarketDatapointStorageRecord> { destinationDatapoint });
         }
 
         private List<BiddingZoneFlowDatapoint> UpdateSourceFlow(List<BiddingZoneFlowDatapoint> flowDatapointList)
         {
             // Register the negative amount of units for the source since it provides the units
             return flowDatapointList
-                .Where(f => f.ExternalBiddingZone != _destinationBiddingZone)
+                .Where(f => f.ExternalBiddingZone != _flowDatapoint.SourceBiddingZone)
                 .Append(new BiddingZoneFlowDatapoint
                 {
-                    ExternalBiddingZone = _destinationBiddingZone,
+                    ExternalBiddingZone = _flowDatapoint.SourceBiddingZone,
                     UnitAmount = -_flowDatapoint.UnitAmount
                 })
                 .ToList();
@@ -175,7 +173,7 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
                 reponseState = new ResponseState
                 {
                     IsValid = false,
-                    ErrorMessage = $"Data from BiddingZone '{_sourceBiddingZone}' or '{_destinationBiddingZone}' is not available at '{_flowDatapoint.PointOfTime.ToString("yyyy-MM-DD HH:mm:ss")}'!"
+                    ErrorMessage = $"Data from BiddingZone '{_sourceBiddingZone}' or '{_flowDatapoint.SourceBiddingZone}' is not available at '{_flowDatapoint.PointOfTime.ToString("yyyy-MM-DD HH:mm:ss")}'!"
                 };
 
                 return false;

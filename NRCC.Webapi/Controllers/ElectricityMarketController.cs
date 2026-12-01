@@ -92,58 +92,14 @@ namespace nrcc.webapi.MarketController
         /// <param name="biddingZone">name the bidding zone</param>
         /// <param name="timeSeries"></param>
         /// <returns></returns>
-        [HttpPatch("bidding-zone/{biddingZone}")]
+        [HttpPut("bidding-zone/{biddingZone}")]
         [ProducesResponseType(typeof(void), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(string), StatusCodes.Status500InternalServerError)]
-        public ActionResult UpdateElectricityMarketTimeSeries(string biddingZone, [FromBody] List<BiddingZoneSource> timeSeries)
+        public ActionResult UpdateElectricityMarketTimeSeries(string biddingZone, [FromBody] BiddingZoneSource timeSeries)
         {
             var state = _electricityMarketService.Update(biddingZone, timeSeries);
-
-            if (state.IsReady)
-            {
-                return Ok();
-            }
-
-            return DetermineUnsuccessfullActionResult(state);
-        }
-
-        /// <summary>
-        /// Update flow between two bidding zones
-        /// </summary>
-        /// <param name="biddingZone">Name the source bidding zone</param>
-        /// <returns></returns>
-        [HttpGet("bidding-zone/{biddingZone}/flow/")]
-        [ProducesResponseType(typeof(void), StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
-        [ProducesResponseType(typeof(string), StatusCodes.Status500InternalServerError)]
-        public ActionResult GetElectricityMarketFlow(string biddingZone, [FromBody] BiddingZoneFlowRequest flowDatapoint)
-        {
-            var state = _electricityMarketService.Update(biddingZone, flowDatapoint.SourceBiddingZone, flowDatapoint);
-
-            if (state.IsReady)
-            {
-                return Ok();
-            }
-
-            return DetermineUnsuccessfullActionResult(state);
-        }
-
-        /// <summary>
-        /// Update flow between two bidding zones
-        /// </summary>
-        /// <param name="biddingZone">Name the source bidding zone</param>
-        /// <returns></returns>
-        [HttpPut("bidding-zone/{biddingZone}/flow/")]
-        [ProducesResponseType(typeof(void), StatusCodes.Status200OK)]
-        [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
-        [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
-        [ProducesResponseType(typeof(string), StatusCodes.Status500InternalServerError)]
-        public ActionResult UpdateElectricityMarketFlow(string biddingZone, [FromBody] BiddingZoneFlowRequest flowDatapoint)
-        {
-            var state = _electricityMarketService.Update(biddingZone, flowDatapoint.SourceBiddingZone, flowDatapoint);
 
             if (state.IsReady)
             {
@@ -167,6 +123,28 @@ namespace nrcc.webapi.MarketController
         public ActionResult DeleteElectricityMarketTimeSeries(string biddingZone, DateTime fromTime, DateTime toTime)
         {
             var state = _electricityMarketService.Delete(biddingZone, fromTime, toTime);
+
+            if (state.IsReady)
+            {
+                return Ok();
+            }
+
+            return DetermineUnsuccessfullActionResult(state);
+        }
+
+        /// <summary>
+        /// Update a single flow between two bidding zones
+        /// </summary>
+        /// <param name="biddingZone">Name the source bidding zone</param>
+        /// <returns></returns>
+        [HttpPatch("bidding-zone/{biddingZone}/flow/")]
+        [ProducesResponseType(typeof(void), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(string), StatusCodes.Status500InternalServerError)]
+        public ActionResult UpdateElectricityMarketFlow(string biddingZone, [FromBody] BiddingZoneFlowRequest flowDatapoint)
+        {
+            var state = _electricityMarketService.Update(biddingZone, flowDatapoint);
 
             if (state.IsReady)
             {

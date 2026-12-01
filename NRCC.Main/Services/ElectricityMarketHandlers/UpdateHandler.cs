@@ -11,24 +11,23 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
         private readonly IMemoryStorageService _storageService;
         private readonly IBiddingZoneStateMapper _stateMapper;
         private string? _biddingZone;
-        private List<BiddingZoneSource> _timeSeries;
+        private BiddingZoneSource _datapoint;
 
         public UpdateHandler(IMemoryStorageService storageService, IBiddingZoneStateMapper stateMapper)
         {
             _storageService = storageService;
             _stateMapper = stateMapper;
-            _timeSeries = new List<BiddingZoneSource>();
         }
 
-        public void Initialize(string BiddingZone, List<BiddingZoneSource> timeSeries)
+        public void Initialize(string BiddingZone, BiddingZoneSource dataPoint)
         {
             _biddingZone = BiddingZone;
-            _timeSeries = timeSeries;
+            _datapoint = dataPoint;
         }
 
         public ResponseState Perform()
         {
-            if (_storageService.TryUpdate(_biddingZone!, _stateMapper.MapToStorage(_timeSeries)))
+            if (_storageService.TryUpdate(_biddingZone!, new List<Storage.Models.ElectricalMarketDatapointStorageRecord> { _stateMapper.MapToStorage(_datapoint) }))
             {
                 return new ResponseState
                 {
@@ -96,7 +95,7 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
 
         private bool TimeIsInWholeHours()
         {
-            return _timeSeries.Any(t => t.PointOfTime.TimeOfDay.Ticks % TimeSpan.TicksPerHour == 0);
+            return _datapoint.PointOfTime.TimeOfDay.Ticks % TimeSpan.TicksPerHour == 0;
         }
 
         #endregion Helpers
