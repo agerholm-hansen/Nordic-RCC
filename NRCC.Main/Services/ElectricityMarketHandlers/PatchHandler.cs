@@ -1,20 +1,19 @@
 using NRCC.Storage.Models;
 using NRCC.Storage.Services;
-using NRCC.ElectricalMarket.ElectricityMarketHandlers;
 using NRCC.ElectricalMarket.Models;
 using NRCC.Main.Mappers;
 using NRCC.Main.Models;
 
 namespace NRCC.Main.Services.ElectricityMarketHandlers
 {
-    public class UpdateFlowHandler : IHandler
+    public class PatchHandler : IHandler
     {
         private readonly IMemoryStorageService _storageService;
         private readonly IBiddingZoneStateMapper _stateMapper;
         private string _sourceBiddingZone = "";
         private BiddingZoneFlowRequest _flowDatapoint;
 
-        public UpdateFlowHandler(IMemoryStorageService storageService, IBiddingZoneStateMapper stateMapper)
+        public PatchHandler(IMemoryStorageService storageService, IBiddingZoneStateMapper stateMapper)
         {
             _storageService = storageService;
             _stateMapper = stateMapper;

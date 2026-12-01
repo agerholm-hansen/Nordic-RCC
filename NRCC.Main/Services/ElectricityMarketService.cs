@@ -21,7 +21,7 @@ namespace NRCC.Main.Services
 
         public ResponseState<List<string>> GetBiddingZoneMasterdata()
         {
-            var handler = new GetBiddingZoneListHandler(_storageService, _stateMapper);
+            var handler = new GetMasterdataHandler(_storageService, _stateMapper);
             handler.Initialize();
             return _director.Execute(handler);
         }
@@ -49,7 +49,7 @@ namespace NRCC.Main.Services
 
         public ResponseState Update(string biddingZone, BiddingZoneFlowRequest flowRequest)
         {
-            var handler = new UpdateFlowHandler(_storageService, _stateMapper);
+            var handler = new PatchHandler(_storageService, _stateMapper);
             handler.Initialize(biddingZone, flowRequest);
             return _director.Execute(handler);
         }

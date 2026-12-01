@@ -16,7 +16,7 @@ namespace NRCC.Main.Test
         {
             // arrange
             var storageMock = Substitute.For<IMemoryStorageService>();
-            var handler = new UpdateFlowHandler(storageMock, new BiddingZoneStateMapper());
+            var handler = new PatchHandler(storageMock, new BiddingZoneStateMapper());
             handler.Initialize("", new BiddingZoneFlowRequest { SourceBiddingZone = "x" });
 
             // act
@@ -33,7 +33,7 @@ namespace NRCC.Main.Test
         {
             // arrange
             var storageMock = Substitute.For<IMemoryStorageService>();
-            var handler = new UpdateFlowHandler(storageMock, new BiddingZoneStateMapper());
+            var handler = new PatchHandler(storageMock, new BiddingZoneStateMapper());
             handler.Initialize("x", new BiddingZoneFlowRequest { SourceBiddingZone = "" });
 
             // act
@@ -88,7 +88,7 @@ namespace NRCC.Main.Test
             storageMock.Read(Arg.Is<string>("ZoneA"), Arg.Any<DateTime>(), Arg.Any<DateTime>()).Returns(zoneAwithSurplusUnits);
             storageMock.Read(Arg.Is<string>("ZoneB"), Arg.Any<DateTime>(), Arg.Any<DateTime>()).Returns(zoneBwithLackingUnits);
             storageMock.TryUpdate(Arg.Any<string>(), Arg.Any<List<ElectricalMarketDatapointStorageRecord>>()).Returns(true);
-            var handler = new UpdateFlowHandler(storageMock, new BiddingZoneStateMapper());
+            var handler = new PatchHandler(storageMock, new BiddingZoneStateMapper());
             // request 2 units from ZoneA to ZoneB
             handler.Initialize("ZoneA", new BiddingZoneFlowRequest
             {

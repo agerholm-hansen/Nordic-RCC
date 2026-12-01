@@ -1,5 +1,5 @@
-using NRCC.ElectricalMarket.ElectricityMarketHandlers;
 using NRCC.Main.Models;
+using NRCC.Main.Services.ElectricityMarketHandlers;
 
 namespace NRCC.Main.Services
 {

@@ -1,5 +1,4 @@
 using NRCC.Storage.Services;
-using NRCC.ElectricalMarket.ElectricityMarketHandlers;
 using NRCC.Main.Models;
 
 namespace NRCC.Main.Services.ElectricityMarketHandlers

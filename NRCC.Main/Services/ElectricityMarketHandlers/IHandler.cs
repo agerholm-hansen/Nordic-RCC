@@ -1,6 +1,6 @@
 using NRCC.Main.Models;
 
-namespace NRCC.ElectricalMarket.ElectricityMarketHandlers
+namespace NRCC.Main.Services.ElectricityMarketHandlers
 {
     public interface IHandler
     {

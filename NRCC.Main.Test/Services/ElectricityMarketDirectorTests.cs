@@ -1,7 +1,7 @@
 using FluentAssertions;
 using NRCC.Main.Services;
-using NRCC.ElectricalMarket.ElectricityMarketHandlers;
 using NRCC.Main.Models;
+using NRCC.Main.Services.ElectricityMarketHandlers;
 
 namespace NRCC.Main.Test.Services
 {

@@ -1,17 +1,15 @@
 using NRCC.Storage.Services;
-using NRCC.ElectricalMarket.ElectricityMarketHandlers;
-using NRCC.ElectricalMarket.Models;
 using NRCC.Main.Mappers;
 using NRCC.Main.Models;
 
 namespace NRCC.Main.Services.ElectricityMarketHandlers
 {
-    public class GetBiddingZoneListHandler : IHandler<ResponseState<List<string>>>
+    public class GetMasterdataHandler : IHandler<ResponseState<List<string>>>
     {
         private readonly IMemoryStorageService _storageService;
         private readonly IBiddingZoneStateMapper _stateMapper;
 
-        public GetBiddingZoneListHandler(IMemoryStorageService storageService, IBiddingZoneStateMapper stateMapper)
+        public GetMasterdataHandler(IMemoryStorageService storageService, IBiddingZoneStateMapper stateMapper)
         {
             _storageService = storageService;
             _stateMapper = stateMapper;
