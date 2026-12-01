@@ -2,6 +2,7 @@ using NRCC.Storage.Services;
 using NRCC.ElectricalMarket.Models;
 using NRCC.Main.Mappers;
 using NRCC.Main.Models;
+using NRCC.Main.Helpers;
 
 namespace NRCC.Main.Services.ElectricityMarketHandlers
 {
@@ -44,14 +45,14 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
 
         public ResponseState Validate()
         {
-            if (BiddingZoneIsMissing())
+            if (ValidationHelpers.BiddingZoneIsUnknown(_storageService.BiddingZoneMasterdata(), _biddingZone))
             {
-                return MissingBiddingZoneState();
+                return ValidationHelpers.UnknownBiddingZoneState(_biddingZone ?? "");
             }
 
-            if (TimeIsInWholeHours() == false)
+            if (WrongTimeseriesTimeResolution())
             {
-                return UnexpectedDateTimeFormat();
+                return ValidationHelpers.IncorrectDateTimeResolutionState();
             }
 
             return new ResponseState
@@ -60,34 +61,12 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
             };
         }
 
+
         #region Helpers
 
-        private ResponseState UnexpectedDateTimeFormat()
+        private bool WrongTimeseriesTimeResolution()
         {
-            return new ResponseState
-            {
-                IsValid = false,
-                ErrorMessage = $"PointOfTime must be in hours!"
-            };
-        }
-
-        private ResponseState MissingBiddingZoneState()
-        {
-            return new ResponseState
-            {
-                IsValid = false,
-                ErrorMessage = $"Bidding zone is missing!"
-            };
-        }
-
-        private bool BiddingZoneIsMissing()
-        {
-            return string.IsNullOrEmpty(_biddingZone);
-        }
-
-        private bool TimeIsInWholeHours()
-        {
-            return _timeSeries.Any(t => t.PointOfTime.TimeOfDay.Ticks % TimeSpan.TicksPerHour == 0);
+            return _timeSeries.Any(t => ValidationHelpers.WrongTimeResolution(t.PointOfTime));
         }
 
         #endregion Helpers

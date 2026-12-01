@@ -10,7 +10,7 @@ namespace NRCC.Main.Services
             try
             {
                 var validateState = handler.Validate();
-                if (validateState.IsValid == false)
+                if (validateState.IsReady == false)
                 {
                     return validateState;
                 }

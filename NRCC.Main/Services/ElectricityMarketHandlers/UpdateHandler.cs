@@ -2,6 +2,7 @@ using NRCC.Storage.Services;
 using NRCC.ElectricalMarket.Models;
 using NRCC.Main.Mappers;
 using NRCC.Main.Models;
+using NRCC.Main.Helpers;
 
 namespace NRCC.Main.Services.ElectricityMarketHandlers
 {
@@ -56,7 +57,7 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
                 return MissingBiddingZoneState();
             }
 
-            if (TimeIsInWholeHours() == false)
+            if (ValidationHelpers.WrongTimeResolution(_datapoint.PointOfTime) == false)
             {
                 return UnexpectedDateTimeFormat();
             }
@@ -90,11 +91,6 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
         private bool BiddingZoneIsMissing()
         {
             return string.IsNullOrEmpty(_biddingZone);
-        }
-
-        private bool TimeIsInWholeHours()
-        {
-            return _datapoint.PointOfTime.TimeOfDay.Ticks % TimeSpan.TicksPerHour == 0;
         }
 
         #endregion Helpers

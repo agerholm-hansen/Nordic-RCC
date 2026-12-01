@@ -163,6 +163,11 @@ namespace nrcc.webapi.MarketController
                 return StatusCode(500, state.ErrorMessage);
             }
 
+            if (state.NotFound)
+            {
+                return NotFound(state.ErrorMessage);
+            }
+
             return BadRequest(state.ErrorMessage);
         }
 

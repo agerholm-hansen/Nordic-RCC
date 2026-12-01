@@ -23,7 +23,7 @@ namespace NRCC.Main.Test
 
             // assert
             state.Should().NotBeNull();
-            state.IsValid.Should().BeFalse();
+            state.NotFound.Should().BeTrue();
             state.ErrorMessage.Should().Be("Bidding zone is missing!");
         }
 
@@ -32,6 +32,8 @@ namespace NRCC.Main.Test
         {
             // arrange
             var storageMock = Substitute.For<IMemoryStorageService>();
+            storageMock.BiddingZoneMasterdata()
+                .Returns(new List<string> { "TestTwo" });
             var handler = new CreateHandler(storageMock, new BiddingZoneStateMapper());
             handler.Initialize("TestTwo", new List<ElectricalMarket.Models.BiddingZoneSource>
             {
@@ -55,6 +57,8 @@ namespace NRCC.Main.Test
         {
             // arrange
             var storageMock = Substitute.For<IMemoryStorageService>();
+            storageMock.BiddingZoneMasterdata()
+                .Returns(new List<string> { "TestTwo" });
             var handler = new CreateHandler(storageMock, new BiddingZoneStateMapper());
             handler.Initialize("TestTwo", new List<ElectricalMarket.Models.BiddingZoneSource>
             {
