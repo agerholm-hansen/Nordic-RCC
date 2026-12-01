@@ -1,8 +1,8 @@
 
 using System.Data;
-using nrcc.storage.Models;
+using NRCC.Storage.Models;
 
-namespace nrcc.storage.Services
+namespace NRCC.Storage.Services
 {
     public class MemoryStorageService : IMemoryStorageService
     {

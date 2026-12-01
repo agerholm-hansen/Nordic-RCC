@@ -1,5 +1,3 @@
-using NRCC.ElectricalMarket.Models;
-
 namespace NRCC.Main.Models
 {
     public class ResponseState

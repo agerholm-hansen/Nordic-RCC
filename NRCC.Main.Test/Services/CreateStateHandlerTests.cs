@@ -1,7 +1,7 @@
 using System.Linq.Expressions;
 using FluentAssertions;
-using nrcc.storage.Models;
-using nrcc.storage.Services;
+using NRCC.Storage.Models;
+using NRCC.Storage.Services;
 using NRCC.Main.Mappers;
 using NRCC.Main.Services.ElectricityMarketHandlers;
 using NSubstitute;

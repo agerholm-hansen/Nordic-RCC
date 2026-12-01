@@ -1,5 +1,5 @@
 using FluentAssertions;
-using nrcc.main.Services;
+using NRCC.Main.Services;
 using NRCC.ElectricalMarket.ElectricityMarketHandlers;
 using NRCC.Main.Models;
 

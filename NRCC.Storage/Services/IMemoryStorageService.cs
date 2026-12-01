@@ -1,6 +1,6 @@
-using nrcc.storage.Models;
+using NRCC.Storage.Models;
 
-namespace nrcc.storage.Services
+namespace NRCC.Storage.Services
 {
     public interface IMemoryStorageService
     {

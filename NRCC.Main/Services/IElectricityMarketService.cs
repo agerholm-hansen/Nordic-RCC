@@ -1,7 +1,7 @@
 using NRCC.ElectricalMarket.Models;
 using NRCC.Main.Models;
 
-namespace nrcc.main.Services
+namespace NRCC.Main.Services
 {
     public interface IElectricityMarketService
     {

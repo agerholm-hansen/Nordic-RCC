@@ -1,10 +1,10 @@
-using nrcc.storage.Services;
+using NRCC.Storage.Services;
 using NRCC.ElectricalMarket.Models;
 using NRCC.Main.Mappers;
 using NRCC.Main.Models;
 using NRCC.Main.Services.ElectricityMarketHandlers;
 
-namespace nrcc.main.Services
+namespace NRCC.Main.Services
 {
 
 

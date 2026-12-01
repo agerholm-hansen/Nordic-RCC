@@ -1,6 +1,7 @@
 using FluentAssertions;
-using nrcc.storage.Models;
-using nrcc.storage.Services;
+using NRCC.Storage;
+using NRCC.Storage.Models;
+using NRCC.Storage.Services;
 using NSubstitute;
 
 namespace nrcc.storage.test.Services.MemoryCaching

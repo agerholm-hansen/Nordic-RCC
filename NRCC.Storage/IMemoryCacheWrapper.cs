@@ -1,6 +1,6 @@
-using nrcc.storage.Models;
+using NRCC.Storage.Models;
 
-namespace nrcc.storage
+namespace NRCC.Storage
 {
     /// <summary>
     /// The interface for MemoryCache does not include all concrete methods (e.g. 'set' method especially).

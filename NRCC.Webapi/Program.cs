@@ -1,10 +1,8 @@
 using System.Reflection;
-using Microsoft.Extensions.Caching.Memory;
-using nrcc.main.Services;
-using nrcc.storage;
-using nrcc.storage.Services;
-using NRCC.Main.Mappers;
+using NRCC.Main.Services;
+using NRCC.Storage;
 using NRCC.Storage.Services;
+using NRCC.Main.Mappers;
 
 var builder = WebApplication.CreateBuilder(args);
 

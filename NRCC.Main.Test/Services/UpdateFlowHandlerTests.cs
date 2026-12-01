@@ -1,7 +1,7 @@
 using System.Runtime.CompilerServices;
 using FluentAssertions;
-using nrcc.storage.Models;
-using nrcc.storage.Services;
+using NRCC.Storage.Models;
+using NRCC.Storage.Services;
 using NRCC.ElectricalMarket.Models;
 using NRCC.Main.Mappers;
 using NRCC.Main.Services.ElectricityMarketHandlers;

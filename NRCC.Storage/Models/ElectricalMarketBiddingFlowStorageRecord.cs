@@ -1,4 +1,4 @@
-namespace nrcc.storage.Models
+namespace NRCC.Storage.Models
 {
     public class ElectricalMarketBiddingFlowStorageRecord
     {

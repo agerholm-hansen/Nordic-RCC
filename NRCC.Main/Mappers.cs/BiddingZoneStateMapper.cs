@@ -1,4 +1,4 @@
-using nrcc.storage.Models;
+using NRCC.Storage.Models;
 using NRCC.ElectricalMarket.Models;
 
 namespace NRCC.Main.Mappers

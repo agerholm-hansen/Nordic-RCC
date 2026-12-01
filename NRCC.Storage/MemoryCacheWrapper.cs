@@ -1,9 +1,8 @@
 using Microsoft.Extensions.Caching.Memory;
-using Microsoft.Extensions.Configuration;
-using nrcc.storage.Models;
+using NRCC.Storage.Models;
 using NRCC.Storage.Services;
 
-namespace nrcc.storage
+namespace NRCC.Storage
 {
     /// <summary>
     /// <inheritdoc />
@@ -18,7 +17,7 @@ namespace nrcc.storage
 
             var masterdata = masterdataService.GetMasterdata();
 
-            if (masterdata == null) return;
+            if (masterdata == null) throw new Exception("Masterdata from configuration not found!");
             foreach (var bz in masterdata.BiddingZones)
             {
                 Create(bz);
