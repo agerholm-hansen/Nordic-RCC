@@ -6,21 +6,21 @@ using NRCC.Main.Models;
 
 namespace NRCC.Main.Services.ElectricityMarketHandlers
 {
-    public class CreateStateHandler : IHandler
+    public class UpdateHandler : IHandler
     {
         private readonly IMemoryStorageService _storageService;
         private readonly IBiddingZoneStateMapper _stateMapper;
         private string? _biddingZone;
-        private List<BiddingZoneState> _timeSeries;
+        private List<BiddingZoneSource> _timeSeries;
 
-        public CreateStateHandler(IMemoryStorageService storageService, IBiddingZoneStateMapper stateMapper)
+        public UpdateHandler(IMemoryStorageService storageService, IBiddingZoneStateMapper stateMapper)
         {
             _storageService = storageService;
             _stateMapper = stateMapper;
-            _timeSeries = new List<BiddingZoneState>();
+            _timeSeries = new List<BiddingZoneSource>();
         }
 
-        public void Initialize(string BiddingZone, List<BiddingZoneState> timeSeries)
+        public void Initialize(string BiddingZone, List<BiddingZoneSource> timeSeries)
         {
             _biddingZone = BiddingZone;
             _timeSeries = timeSeries;
@@ -28,7 +28,7 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
 
         public ResponseState Perform()
         {
-            if (_storageService.TryCreate(_biddingZone!, _stateMapper.MapToStorage(_timeSeries)))
+            if (_storageService.TryUpdate(_biddingZone!, _stateMapper.MapToStorage(_timeSeries)))
             {
                 return new ResponseState
                 {
@@ -38,9 +38,16 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
 
             return new ResponseState
             {
-                IsValid = false,
-                ErrorType = ErrorStateEnum.AlreadyExists,
-                ValidationErrorMessage = $"Bidding zone already exists!"
+                HasFailure = true,
+                ErrorMessage = $"Bidding zones '{_biddingZone}' was not found!"
+            };
+        }
+
+        public ResponseState Report()
+        {
+            return new ResponseState
+            {
+                IsValid = true
             };
         }
 
@@ -64,23 +71,21 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
 
         #region Helpers
 
-        private ResponseState UnexpectedDateTimeFormat()
+        private static ResponseState UnexpectedDateTimeFormat()
         {
             return new ResponseState
             {
                 IsValid = false,
-                ErrorType = ErrorStateEnum.IncorrectFormat,
-                ValidationErrorMessage = $"PointOfTime must be in hours!"
+                ErrorMessage = $"PointOfTime must be in hours!"
             };
         }
 
-        private ResponseState MissingBiddingZoneState()
+        private static ResponseState MissingBiddingZoneState()
         {
             return new ResponseState
             {
                 IsValid = false,
-                ErrorType = ErrorStateEnum.Missing,
-                ValidationErrorMessage = $"Bidding zone is missing!"
+                ErrorMessage = $"Bidding zone is missing!"
             };
         }
 

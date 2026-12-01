@@ -3,7 +3,7 @@ namespace NRCC.ElectricalMarket.Models
     /// <summary>
     /// Flow bidding
     /// </summary>
-    public class BiddingZoneFlow
+    public class BiddingZoneFlowDatapoint
     {
         /// <summary>
         /// External other BiddingZone

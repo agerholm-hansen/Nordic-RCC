@@ -5,7 +5,9 @@ namespace NRCC.Main.Mappers
 {
     public interface IBiddingZoneStateMapper
     {
-        List<ElectricalMarketDatapointStorageRecord> MapToStorage(List<BiddingZoneState> timeSeries);
-        List<BiddingZoneState> MapToBusiness(List<ElectricalMarketDatapointStorageRecord> timeSeries);
+        List<ElectricalMarketDatapointStorageRecord> MapToStorage(List<BiddingZoneSource> timeSeries);
+        ElectricalMarketDatapointStorageRecord MapToStorage(BiddingZoneSource datapoint);
+        List<BiddingZoneSource> MapToBusiness(List<ElectricalMarketDatapointStorageRecord> timeSeries);
+        BiddingZoneSource MapToBusiness(ElectricalMarketDatapointStorageRecord datapoint);
     }
 }

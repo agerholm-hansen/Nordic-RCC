@@ -6,7 +6,7 @@ using NRCC.Main.Models;
 
 namespace NRCC.Main.Services.ElectricityMarketHandlers
 {
-    public class RetrieveStatehandler : IHandler<ResponseState<List<BiddingZoneState>>>
+    public class RetrieveHandler : IHandler<ResponseState<List<BiddingZoneSource>>>
     {
         private readonly IMemoryStorageService _storageService;
         private readonly IBiddingZoneStateMapper _stateMapper;
@@ -14,7 +14,7 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
         private DateTime _fromTime;
         private DateTime _toTime;
 
-        public RetrieveStatehandler(IMemoryStorageService storageService, IBiddingZoneStateMapper stateMapper)
+        public RetrieveHandler(IMemoryStorageService storageService, IBiddingZoneStateMapper stateMapper)
         {
             _storageService = storageService;
             _stateMapper = stateMapper;
@@ -27,18 +27,18 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
             _toTime = toTime;
         }
 
-        public ResponseState<List<BiddingZoneState>> Perform()
+        public ResponseState<List<BiddingZoneSource>> Perform()
         {
             var records = _storageService.Read(_biddingZone, _fromTime, _toTime);
 
-            return new ResponseState<List<BiddingZoneState>>
+            return new ResponseState<List<BiddingZoneSource>>
             {
                 IsValid = true,
                 ResponseData = _stateMapper.MapToBusiness(records)
             };
         }
 
-        public ResponseState<List<BiddingZoneState>> Validate()
+        public ResponseState<List<BiddingZoneSource>> Validate()
         {
             if (BiddingZoneIsMissing())
             {
@@ -50,7 +50,7 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
                 return MissingTimeFilterinState();
             }
 
-            return new ResponseState<List<BiddingZoneState>>
+            return new ResponseState<List<BiddingZoneSource>>
             {
                 IsValid = true
             };
@@ -68,23 +68,21 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
             return _fromTime == default || _toTime == default;
         }
 
-        private static ResponseState<List<BiddingZoneState>> MissingBiddingZoneState()
+        private static ResponseState<List<BiddingZoneSource>> MissingBiddingZoneState()
         {
-            return new ResponseState<List<BiddingZoneState>>
+            return new ResponseState<List<BiddingZoneSource>>
             {
                 IsValid = false,
-                ErrorType = ErrorStateEnum.Missing,
-                ValidationErrorMessage = $"Bidding zone is missing!"
+                ErrorMessage = $"Bidding zone is missing!"
             };
         }
 
-        private static ResponseState<List<BiddingZoneState>> MissingTimeFilterinState()
+        private static ResponseState<List<BiddingZoneSource>> MissingTimeFilterinState()
         {
-            return new ResponseState<List<BiddingZoneState>>
+            return new ResponseState<List<BiddingZoneSource>>
             {
                 IsValid = false,
-                ErrorType = ErrorStateEnum.Missing,
-                ValidationErrorMessage = $"From- or to-time in time filtering is missing!"
+                ErrorMessage = $"From- or to-time in time filtering is missing!"
             };
         }
 

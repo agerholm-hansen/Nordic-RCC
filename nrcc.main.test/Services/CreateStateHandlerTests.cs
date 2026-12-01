@@ -15,8 +15,8 @@ namespace NRCC.Main.Test
         {
             // arrange
             var storageMock = Substitute.For<IMemoryStorageService>();
-            var handler = new CreateStateHandler(storageMock, new BiddingZoneStateMapper());
-            handler.Initialize("", new List<ElectricalMarket.Models.BiddingZoneState>());
+            var handler = new CreateHandler(storageMock, new BiddingZoneStateMapper());
+            handler.Initialize("", new List<ElectricalMarket.Models.BiddingZoneSource>());
 
             // act
             var state = handler.Validate();
@@ -24,7 +24,7 @@ namespace NRCC.Main.Test
             // assert
             state.Should().NotBeNull();
             state.IsValid.Should().BeFalse();
-            state.ValidationErrorMessage.Should().Be("Bidding zone is missing!");
+            state.ErrorMessage.Should().Be("Bidding zone is missing!");
         }
 
         [Test]
@@ -32,10 +32,10 @@ namespace NRCC.Main.Test
         {
             // arrange
             var storageMock = Substitute.For<IMemoryStorageService>();
-            var handler = new CreateStateHandler(storageMock, new BiddingZoneStateMapper());
-            handler.Initialize("TestTwo", new List<ElectricalMarket.Models.BiddingZoneState>
+            var handler = new CreateHandler(storageMock, new BiddingZoneStateMapper());
+            handler.Initialize("TestTwo", new List<ElectricalMarket.Models.BiddingZoneSource>
             {
-                new ElectricalMarket.Models.BiddingZoneState
+                new ElectricalMarket.Models.BiddingZoneSource
                 {
                     PointOfTime = new DateTime(2026,11,28,18,11,12)
                 }
@@ -47,7 +47,7 @@ namespace NRCC.Main.Test
             // assert
             state.Should().NotBeNull();
             state.IsValid.Should().BeFalse();
-            state.ValidationErrorMessage.Should().Be("PointOfTime must be in hours!");
+            state.ErrorMessage.Should().Be("PointOfTime must be in hours!");
         }
 
         [Test]
@@ -55,10 +55,10 @@ namespace NRCC.Main.Test
         {
             // arrange
             var storageMock = Substitute.For<IMemoryStorageService>();
-            var handler = new CreateStateHandler(storageMock, new BiddingZoneStateMapper());
-            handler.Initialize("TestTwo", new List<ElectricalMarket.Models.BiddingZoneState>
+            var handler = new CreateHandler(storageMock, new BiddingZoneStateMapper());
+            handler.Initialize("TestTwo", new List<ElectricalMarket.Models.BiddingZoneSource>
             {
-                new ElectricalMarket.Models.BiddingZoneState
+                new ElectricalMarket.Models.BiddingZoneSource
                 {
                     PointOfTime = new DateTime(2026,11,28,18,0,0)
                 }
@@ -70,7 +70,7 @@ namespace NRCC.Main.Test
             // assert
             state.Should().NotBeNull();
             state.IsValid.Should().BeTrue();
-            state.ValidationErrorMessage.Should().BeNull();
+            state.ErrorMessage.Should().BeNull();
         }
 
         [Test]
@@ -79,10 +79,10 @@ namespace NRCC.Main.Test
             // arrange
             var storageMock = Substitute.For<IMemoryStorageService>();
             storageMock.TryCreate(Arg.Any<string>(), Arg.Any<List<ElectricalMarketDatapointStorageRecord>>()).Returns(false);
-            var handler = new CreateStateHandler(storageMock, new BiddingZoneStateMapper());
-            handler.Initialize("TestTwo", new List<ElectricalMarket.Models.BiddingZoneState>
+            var handler = new CreateHandler(storageMock, new BiddingZoneStateMapper());
+            handler.Initialize("TestTwo", new List<ElectricalMarket.Models.BiddingZoneSource>
             {
-                new ElectricalMarket.Models.BiddingZoneState
+                new ElectricalMarket.Models.BiddingZoneSource
                 {
                     PointOfTime = new DateTime(2026,11,28,18,0,0)
                 }
@@ -94,7 +94,7 @@ namespace NRCC.Main.Test
             // assert
             state.Should().NotBeNull();
             state.IsValid.Should().BeFalse();
-            state.ValidationErrorMessage.Should().Be("Bidding zone already exists!");
+            state.ErrorMessage.Should().Be("Bidding zone already exists!");
         }
 
         [Test]
@@ -103,10 +103,10 @@ namespace NRCC.Main.Test
             // arrange
             var storageMock = Substitute.For<IMemoryStorageService>();
             storageMock.TryCreate(Arg.Any<string>(), Arg.Any<List<ElectricalMarketDatapointStorageRecord>>()).Returns(true);
-            var handler = new CreateStateHandler(storageMock, new BiddingZoneStateMapper());
-            handler.Initialize("TestTwo", new List<ElectricalMarket.Models.BiddingZoneState>
+            var handler = new CreateHandler(storageMock, new BiddingZoneStateMapper());
+            handler.Initialize("TestTwo", new List<ElectricalMarket.Models.BiddingZoneSource>
             {
-                new ElectricalMarket.Models.BiddingZoneState
+                new ElectricalMarket.Models.BiddingZoneSource
                 {
                     PointOfTime = new DateTime(2026,11,28,18,0,0)
                 }
@@ -118,7 +118,7 @@ namespace NRCC.Main.Test
             // assert
             state.Should().NotBeNull();
             state.IsValid.Should().BeTrue();
-            state.ValidationErrorMessage.Should().BeNull();
+            state.ErrorMessage.Should().BeNull();
         }
     }
 }

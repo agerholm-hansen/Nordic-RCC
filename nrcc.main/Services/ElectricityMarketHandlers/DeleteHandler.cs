@@ -5,14 +5,14 @@ using NRCC.Main.Models;
 
 namespace NRCC.Main.Services.ElectricityMarketHandlers
 {
-    public class DeleteStatehandler : IHandler
+    public class DeleteHandler : IHandler
     {
         private readonly IMemoryStorageService _storageService;
         private string _biddingZone = "";
         private DateTime _fromTime;
         private DateTime _toTime;
 
-        public DeleteStatehandler(IMemoryStorageService storageService)
+        public DeleteHandler(IMemoryStorageService storageService)
         {
             _storageService = storageService;
         }
@@ -69,8 +69,7 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
             return new ResponseState
             {
                 IsValid = false,
-                ErrorType = ErrorStateEnum.Missing,
-                ValidationErrorMessage = $"Bidding zone is missing!"
+                ErrorMessage = $"Bidding zone is missing!"
             };
         }
 
@@ -79,8 +78,7 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
             return new ResponseState
             {
                 IsValid = false,
-                ErrorType = ErrorStateEnum.Missing,
-                ValidationErrorMessage = $"From- or to-time in time filtering is missing!"
+                ErrorMessage = $"From- or to-time in time filtering is missing!"
             };
         }
 

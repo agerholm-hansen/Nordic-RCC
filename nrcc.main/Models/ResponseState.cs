@@ -4,9 +4,14 @@ namespace NRCC.Main.Models
 {
     public class ResponseState
     {
-        public bool IsValid { get; set; }
-        public ErrorStateEnum? ErrorType { get; set; }
-        public string? ValidationErrorMessage { get; set; }
+        public bool IsValid { get; set; } = true;
+        public bool HasFailure { get; set; }
+        public string? ErrorMessage { get; set; }
+
+        /// <summary>
+        /// No validation or error issues measured
+        /// </summary>
+        public bool IsReady => IsValid && HasFailure == false;
     }
 
     public class ResponseState<TResponse> : ResponseState

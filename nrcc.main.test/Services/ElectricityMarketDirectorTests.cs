@@ -20,7 +20,7 @@ namespace NRCC.Main.Test.Services
 
             // assert
             state.IsValid.Should().BeTrue();
-            state.ValidationErrorMessage.Should().BeNull();
+            state.ErrorMessage.Should().BeNull();
         }
 
         [Test]
@@ -36,7 +36,7 @@ namespace NRCC.Main.Test.Services
 
             // assert
             state.IsValid.Should().BeFalse();
-            state.ValidationErrorMessage.Should().Be("Validate failed");
+            state.ErrorMessage.Should().Be("Validate failed");
         }
 
         [Test]
@@ -52,7 +52,7 @@ namespace NRCC.Main.Test.Services
 
             // assert
             state.IsValid.Should().BeFalse();
-            state.ValidationErrorMessage.Should().Be("Perform failed");
+            state.ErrorMessage.Should().Be("Perform failed");
         }
 
         [Test]
@@ -68,7 +68,7 @@ namespace NRCC.Main.Test.Services
 
             // assert
             state.IsValid.Should().BeTrue();
-            state.ValidationErrorMessage.Should().BeNull();
+            state.ErrorMessage.Should().BeNull();
             state.ResponseData.Should().NotBeNull();
             state.ResponseData.ResultData.Should().Be("Data available");
         }
@@ -86,7 +86,7 @@ namespace NRCC.Main.Test.Services
 
             // assert
             state.IsValid.Should().BeFalse();
-            state.ValidationErrorMessage.Should().Be("Validate failed");
+            state.ErrorMessage.Should().Be("Validate failed");
             state.ResponseData.Should().NotBeNull();
         }
 
@@ -103,7 +103,7 @@ namespace NRCC.Main.Test.Services
 
             // assert
             state.IsValid.Should().BeFalse();
-            state.ValidationErrorMessage.Should().Be("Perform failed");
+            state.ErrorMessage.Should().Be("Perform failed");
             state.ResponseData.Should().NotBeNull();
         }
     }
@@ -126,7 +126,7 @@ namespace NRCC.Main.Test.Services
             return new ResponseState
             {
                 IsValid = _performSeceeds,
-                ValidationErrorMessage = _performSeceeds ? null : "Perform failed"
+                ErrorMessage = _performSeceeds ? null : "Perform failed"
             };
         }
 
@@ -135,7 +135,7 @@ namespace NRCC.Main.Test.Services
             return new ResponseState
             {
                 IsValid = _validateSeceeds,
-                ValidationErrorMessage = _validateSeceeds ? null : "Validate failed"
+                ErrorMessage = _validateSeceeds ? null : "Validate failed"
             };
         }
     }
@@ -161,7 +161,7 @@ namespace NRCC.Main.Test.Services
             return new ResponseState<TestResult>
             {
                 IsValid = _performSeceeds,
-                ValidationErrorMessage = _performSeceeds ? null : "Perform failed",
+                ErrorMessage = _performSeceeds ? null : "Perform failed",
                 ResponseData = new TestResult
                 {
                     ResultData = _performSeceeds ? "Data available" : null
@@ -174,7 +174,7 @@ namespace NRCC.Main.Test.Services
             return new ResponseState<TestResult>
             {
                 IsValid = _validateSeceeds,
-                ValidationErrorMessage = _validateSeceeds ? null : "Validate failed"
+                ErrorMessage = _validateSeceeds ? null : "Validate failed"
             };
         }
     }

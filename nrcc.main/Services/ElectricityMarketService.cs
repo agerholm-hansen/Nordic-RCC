@@ -21,30 +21,37 @@ namespace nrcc.main.Services
             _director = director;
         }
 
-        public ResponseState Create(string biddingZone, List<BiddingZoneState> timeSeries)
+        public ResponseState Create(string biddingZone, List<BiddingZoneSource> timeSeries)
         {
-            var handler = new CreateStateHandler(_storageService, _stateMapper);
+            var handler = new CreateHandler(_storageService, _stateMapper);
             handler.Initialize(biddingZone, timeSeries);
             return _director.Execute(handler);
         }
 
-        public ResponseState<List<BiddingZoneState>> Retrieve(string biddingZone, DateTime fromTime, DateTime toTime)
+        public ResponseState<List<BiddingZoneSource>> Retrieve(string biddingZone, DateTime fromTime, DateTime toTime)
         {
-            var handler = new RetrieveStatehandler(_storageService, _stateMapper);
+            var handler = new RetrieveHandler(_storageService, _stateMapper);
             handler.Initialize(biddingZone, fromTime, toTime);
             return _director.Execute(handler);
         }
 
-        public ResponseState Update(string biddingZone, List<BiddingZoneState> timeSeries)
+        public ResponseState Update(string biddingZone, List<BiddingZoneSource> timeSeries)
         {
-            var handler = new UpdateStatehandler(_storageService, _stateMapper);
+            var handler = new UpdateHandler(_storageService, _stateMapper);
             handler.Initialize(biddingZone, timeSeries);
+            return _director.Execute(handler);
+        }
+
+        public ResponseState Update(string fromBiddingZone, string toBiddingZone, BiddingZoneFlowRequest flowRequest)
+        {
+            var handler = new UpdateFlowHandler(_storageService, _stateMapper);
+            handler.Initialize(fromBiddingZone, toBiddingZone, flowRequest);
             return _director.Execute(handler);
         }
 
         public ResponseState Delete(string biddingZone, DateTime fromTime, DateTime toTime)
         {
-            var handler = new DeleteStatehandler(_storageService);
+            var handler = new DeleteHandler(_storageService);
             handler.Initialize(biddingZone, fromTime, toTime);
             return _director.Execute(handler);
         }

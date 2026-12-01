@@ -3,18 +3,13 @@ namespace NRCC.ElectricalMarket.Models
     /// <summary>
     /// Full report for bidding zone including timeeries for flow and availabel units
     /// </summary>
-    public class BiddingZoneReport : BiddingZone
+    public class BiddingZoneReport
     {
         public BiddingZoneReport()
         {
-            ExternalFlowList = new List<BiddingZoneFlow>();
+            ExternalFlowList = new List<BiddingZoneFlowDatapoint>();
         }
 
-        public List<BiddingZoneFlow> ExternalFlowList { get; set; }
-
-        /// <summary>
-        /// Left over unit(s) from consumption and flow
-        /// </summary>
-        public int AvailableUnits { get; set; }
+        public List<BiddingZoneFlowDatapoint> ExternalFlowList { get; set; }
     }
 }

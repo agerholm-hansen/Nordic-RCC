@@ -7,14 +7,25 @@ namespace nrcc.main.Services
     {
         public ResponseState Execute(IHandler handler)
         {
-            var validateState = handler.Validate();
-            if (validateState.IsValid == false)
+            try
             {
-                return validateState;
-            }
+                var validateState = handler.Validate();
+                if (validateState.IsValid == false)
+                {
+                    return validateState;
+                }
 
-            var performState = handler.Perform();
-            return performState;
+                var performState = handler.Perform();
+                return performState;
+            }
+            catch (Exception e)
+            {
+                return new ResponseState
+                {
+                    HasFailure = true,
+                    ErrorMessage = e.Message
+                };
+            }
         }
 
         public TResponse Execute<TResponse>(IHandler<TResponse> handler)

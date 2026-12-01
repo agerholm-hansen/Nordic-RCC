@@ -5,30 +5,54 @@ namespace NRCC.Main.Mappers
 {
     public class BiddingZoneStateMapper : IBiddingZoneStateMapper
     {
-        public List<ElectricalMarketDatapointStorageRecord> MapToStorage(List<BiddingZoneState> timeSeries)
+        public List<ElectricalMarketDatapointStorageRecord> MapToStorage(List<BiddingZoneSource> timeSeries)
         {
-            return timeSeries.Select(x =>
-            {
-                return new ElectricalMarketDatapointStorageRecord
-                {
-                    PointOfTime = x.PointOfTime,
-                    ProductionAmount = x.ProductionUnits,
-                    ConsumptionAmount = x.ConsumtionUnits
-                };
-            }).ToList();
+            return timeSeries.Select(x => MapToStorage(x)).ToList();
         }
 
-        public List<BiddingZoneState> MapToBusiness(List<ElectricalMarketDatapointStorageRecord> timeSeries)
+        public ElectricalMarketDatapointStorageRecord MapToStorage(BiddingZoneSource datapoint)
         {
-            return timeSeries.Select(r =>
+            return new ElectricalMarketDatapointStorageRecord
             {
-                return new BiddingZoneState
-                {
-                    PointOfTime = r.PointOfTime,
-                    ProductionUnits = r.ProductionAmount,
-                    ConsumtionUnits = r.ConsumptionAmount
-                };
-            }).ToList();
+                PointOfTime = datapoint.PointOfTime,
+                ProductionAmount = datapoint.ProductionUnits,
+                ConsumptionAmount = datapoint.ConsumptionUnits,
+                ExternalFlowList = datapoint.FlowList.Select(f => MapFlowToStorage(f)).ToList()
+            };
+        }
+
+        private ElectricalMarketBiddingFlowStorageRecord MapFlowToStorage(BiddingZoneFlowDatapoint f)
+        {
+            return new ElectricalMarketBiddingFlowStorageRecord
+            {
+                BiddingZone = f.ExternalBiddingZone,
+                Amount = f.UnitAmount
+            };
+        }
+
+        public List<BiddingZoneSource> MapToBusiness(List<ElectricalMarketDatapointStorageRecord> timeSeries)
+        {
+            return timeSeries.Select(r => MapToBusiness(r)).ToList();
+        }
+
+        public BiddingZoneSource MapToBusiness(ElectricalMarketDatapointStorageRecord datapoint)
+        {
+            return new BiddingZoneSource
+            {
+                PointOfTime = datapoint.PointOfTime,
+                ProductionUnits = datapoint.ProductionAmount,
+                ConsumptionUnits = datapoint.ConsumptionAmount,
+                FlowList = datapoint.ExternalFlowList.Select(f => MapFlowToBusiness(f)).ToList()
+            };
+        }
+
+        private BiddingZoneFlowDatapoint MapFlowToBusiness(ElectricalMarketBiddingFlowStorageRecord f)
+        {
+            return new BiddingZoneFlowDatapoint
+            {
+                ExternalBiddingZone = f.BiddingZone,
+                UnitAmount = f.Amount
+            };
         }
     }
 }
