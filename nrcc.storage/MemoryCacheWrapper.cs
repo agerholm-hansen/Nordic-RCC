@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Caching.Memory;
+using Microsoft.Extensions.Configuration;
 using nrcc.storage.Models;
 
 namespace nrcc.storage
@@ -13,6 +14,35 @@ namespace nrcc.storage
         public MemoryCacheWrapper()
         {
             _memoryCache = new MemoryCache(new MemoryCacheOptions());
+
+            var basePath = Directory.GetCurrentDirectory();
+            var configuration = new ConfigurationBuilder()
+                .SetBasePath(basePath)
+                .AddJsonFile("appsettings.Development.json", optional: true)
+                .Build();
+
+            var biddingZones = configuration.GetSection("Masterdata:biddingZones");
+
+            if (biddingZones?.Value == null)
+            {
+                configuration = new ConfigurationBuilder()
+                    .SetBasePath(basePath)
+                    .AddJsonFile("appsettings.json")
+                    .Build();
+
+                biddingZones = configuration.GetSection("Masterdata:biddingZones");
+            }
+
+            if (biddingZones.Value == null) return;
+            foreach (var bz in biddingZones.Value.Split(","))
+            {
+                Create(bz);
+            }
+        }
+
+        public List<string> Entries()
+        {
+            return _memoryCache.Keys.Select(x => (string)x).ToList();
         }
 
         public void Create(string biddingZone)

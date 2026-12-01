@@ -13,15 +13,13 @@ namespace nrcc.webapi.MarketController
     public class ElectricityMarketController : ControllerBase
     {
         private readonly IElectricityMarketService _electricityMarketService;
-        private readonly IElectricityMarketDirector _director;
 
         /// <summary>
         /// Manage timeseries for Electricity market
         /// </summary>
-        public ElectricityMarketController(IElectricityMarketService electricityMarketService, IElectricityMarketDirector director)
+        public ElectricityMarketController(IElectricityMarketService electricityMarketService)
         {
             _electricityMarketService = electricityMarketService;
-            _director = director;
         }
 
         /// <summary>
@@ -29,9 +27,10 @@ namespace nrcc.webapi.MarketController
         /// </summary>
         /// <param name="biddingZone">Unique string label representing the bidding zone</param>
         /// <param name="timeSeries">Timeseries for the bidding zone production and consumption</param>
-        [HttpPost("time-series/{biddingZone}")]
+        [HttpPost("bidding-zone/{biddingZone}")]
         [ProducesResponseType(typeof(void), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(string), StatusCodes.Status500InternalServerError)]
         public ActionResult CreateElectricityMarketTimeSeries(string biddingZone, [FromBody] List<BiddingZoneSource> timeSeries)
         {
@@ -51,9 +50,10 @@ namespace nrcc.webapi.MarketController
         /// <param name="biddingZone">name the bidding zone</param>
         /// <param name="fromTime">Initial time for the timeseries</param>
         /// <param name="toTime">Final time for the timeseries</param>
-        [HttpGet("time-series/{biddingZone}/{fromTime}/{toTime}")]
+        [HttpGet("bidding-zone/{biddingZone}")]
         [ProducesResponseType(typeof(List<BiddingZoneSource>), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(string), StatusCodes.Status500InternalServerError)]
         [Produces("application/json", Type = typeof(List<BiddingZoneSource>))]
         public ActionResult<List<BiddingZoneSource>> RetrieveElectricityMarketTimeSeries(string biddingZone, DateTime fromTime, DateTime toTime)
@@ -74,9 +74,10 @@ namespace nrcc.webapi.MarketController
         /// <param name="biddingZone">name the bidding zone</param>
         /// <param name="timeSeries"></param>
         /// <returns></returns>
-        [HttpPatch("time-series/{biddingZone}")]
+        [HttpPatch("bidding-zone/{biddingZone}")]
         [ProducesResponseType(typeof(void), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(string), StatusCodes.Status500InternalServerError)]
         public ActionResult UpdateElectricityMarketTimeSeries(string biddingZone, [FromBody] List<BiddingZoneSource> timeSeries)
         {
@@ -93,16 +94,38 @@ namespace nrcc.webapi.MarketController
         /// <summary>
         /// Update flow between two bidding zones
         /// </summary>
-        /// <param name="sourceBiddingZone">Name the source bidding zone</param>
-        /// <param name="destinationBiddingZone">Name the source bidding zone</param>
+        /// <param name="biddingZone">Name the source bidding zone</param>
         /// <returns></returns>
-        [HttpPatch("flow/{sourceBiddingZone}/{destinationBiddingZone}")]
+        [HttpGet("bidding-zone/{biddingZone}/flow/")]
         [ProducesResponseType(typeof(void), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(string), StatusCodes.Status500InternalServerError)]
-        public ActionResult UpdateElectricityMarketFlow(string sourceBiddingZone, string destinationBiddingZone, [FromBody] BiddingZoneFlowRequest flowDatapoint)
+        public ActionResult GetElectricityMarketFlow(string biddingZone, [FromBody] BiddingZoneFlowRequest flowDatapoint)
         {
-            var state = _electricityMarketService.Update(sourceBiddingZone, destinationBiddingZone, flowDatapoint);
+            var state = _electricityMarketService.Update(biddingZone, flowDatapoint.SourceBiddingZone, flowDatapoint);
+
+            if (state.IsReady)
+            {
+                return Ok();
+            }
+
+            return DetermineUnsuccessfullActionResult(state);
+        }
+
+        /// <summary>
+        /// Update flow between two bidding zones
+        /// </summary>
+        /// <param name="biddingZone">Name the source bidding zone</param>
+        /// <returns></returns>
+        [HttpPut("bidding-zone/{biddingZone}/flow/")]
+        [ProducesResponseType(typeof(void), StatusCodes.Status200OK)]
+        [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
+        [ProducesResponseType(typeof(string), StatusCodes.Status500InternalServerError)]
+        public ActionResult UpdateElectricityMarketFlow(string biddingZone, [FromBody] BiddingZoneFlowRequest flowDatapoint)
+        {
+            var state = _electricityMarketService.Update(biddingZone, flowDatapoint.SourceBiddingZone, flowDatapoint);
 
             if (state.IsReady)
             {
@@ -118,9 +141,10 @@ namespace nrcc.webapi.MarketController
         /// <param name="biddingZone">name the bidding zone</param>
         /// <param name="fromTime">Initial time for the timeseries</param>
         /// <param name="toTime">Final time for the timeseries</param>
-        [HttpDelete("time-series/{biddingZone}/{fromTime}/{toTime}")]
+        [HttpDelete("bidding-zone/{biddingZone}")]
         [ProducesResponseType(typeof(void), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
+        [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
         [ProducesResponseType(typeof(string), StatusCodes.Status500InternalServerError)]
         public ActionResult DeleteElectricityMarketTimeSeries(string biddingZone, DateTime fromTime, DateTime toTime)
         {

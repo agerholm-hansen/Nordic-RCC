@@ -8,6 +8,8 @@
 
   <ItemGroup>
     <PackageReference Include="microsoft.extensions.caching.memory" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration" Version="11.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="11.0.0" />
   </ItemGroup>
 
 </Project>
