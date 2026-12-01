@@ -137,7 +137,7 @@ namespace nrcc.webapi.MarketController
         /// </summary>
         /// <param name="biddingZone">Name the source bidding zone</param>
         /// <returns></returns>
-        [HttpPatch("bidding-zone/{biddingZone}/flow/")]
+        [HttpPatch("bidding-zone/{biddingZone}")]
         [ProducesResponseType(typeof(void), StatusCodes.Status200OK)]
         [ProducesResponseType(typeof(string), StatusCodes.Status400BadRequest)]
         [ProducesResponseType(typeof(string), StatusCodes.Status404NotFound)]
