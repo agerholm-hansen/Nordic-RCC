@@ -117,7 +117,7 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
 
         private List<BiddingZoneFlowDatapoint> UpdateSourceFlow(List<BiddingZoneFlowDatapoint> flowDatapointList)
         {
-            // Register the negative amount of unit for the source since it provides the units
+            // Register the negative amount of units for the source since it provides the units
             return flowDatapointList
                 .Where(f => f.ExternalBiddingZone != _destinationBiddingZone)
                 .Append(new BiddingZoneFlowDatapoint
