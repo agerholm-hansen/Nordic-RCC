@@ -20,7 +20,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\nrcc.main\nrcc.main.csproj" />
+    <ProjectReference Include="..\NRCC.Main\NRCC.Main.csproj" />
   </ItemGroup>
 
 </Project>

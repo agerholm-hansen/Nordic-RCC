@@ -1,6 +1,7 @@
 using Microsoft.Extensions.Caching.Memory;
 using Microsoft.Extensions.Configuration;
 using nrcc.storage.Models;
+using NRCC.Storage.Services;
 
 namespace nrcc.storage
 {
@@ -11,30 +12,14 @@ namespace nrcc.storage
     {
         private readonly MemoryCache _memoryCache;
 
-        public MemoryCacheWrapper()
+        public MemoryCacheWrapper(IMasterdataService masterdataService)
         {
             _memoryCache = new MemoryCache(new MemoryCacheOptions());
 
-            var basePath = Directory.GetCurrentDirectory();
-            var configuration = new ConfigurationBuilder()
-                .SetBasePath(basePath)
-                .AddJsonFile("appsettings.Development.json", optional: true)
-                .Build();
+            var masterdata = masterdataService.GetMasterdata();
 
-            var biddingZones = configuration.GetSection("Masterdata:biddingZones");
-
-            if (biddingZones?.Value == null)
-            {
-                configuration = new ConfigurationBuilder()
-                    .SetBasePath(basePath)
-                    .AddJsonFile("appsettings.json")
-                    .Build();
-
-                biddingZones = configuration.GetSection("Masterdata:biddingZones");
-            }
-
-            if (biddingZones.Value == null) return;
-            foreach (var bz in biddingZones.Value.Split(","))
+            if (masterdata == null) return;
+            foreach (var bz in masterdata.BiddingZones)
             {
                 Create(bz);
             }

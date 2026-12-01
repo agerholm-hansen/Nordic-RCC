@@ -3,15 +3,15 @@ Microsoft Visual Studio Solution File, Format Version 12.00
 # Visual Studio Version 17
 VisualStudioVersion = 17.0.31903.59
 MinimumVisualStudioVersion = 10.0.40219.1
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "nrcc.main", "nrcc.main\nrcc.main.csproj", "{11A8A737-CA5B-4916-B4E2-292FD0FA3F73}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NRCC.Main", "NRCC.Main\NRCC.Main.csproj", "{11A8A737-CA5B-4916-B4E2-292FD0FA3F73}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "nrcc.main.test", "nrcc.main.test\nrcc.main.test.csproj", "{B72DD015-B2F6-44A2-93C1-FB633973C011}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NRCC.Main.Test", "NRCC.Main.Test\NRCC.Main.Test.csproj", "{B72DD015-B2F6-44A2-93C1-FB633973C011}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "nrcc.storage", "nrcc.storage\nrcc.storage.csproj", "{FE8D32DA-1CAE-47F4-8E8F-CB66A49D0235}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NRCC.Storage", "NRCC.Storage\NRCC.Storage.csproj", "{FE8D32DA-1CAE-47F4-8E8F-CB66A49D0235}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "nrcc.storage.test", "nrcc.storage.test\nrcc.storage.test.csproj", "{8DA98FB4-9AEE-49D7-95E3-DB9FD4C8B522}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NRCC.Storage.Test", "NRCC.Storage.Test\NRCC.Storage.Test.csproj", "{8DA98FB4-9AEE-49D7-95E3-DB9FD4C8B522}"
 EndProject
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "nrcc.webapi", "nrcc.webapi\nrcc.webapi.csproj", "{A47CD0F9-B27E-4D47-B156-77BFFB7EA838}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NRCC.Webapi", "NRCC.Webapi\NRCC.Webapi.csproj", "{A47CD0F9-B27E-4D47-B156-77BFFB7EA838}"
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NRCC.ElectricalMarket", "NRCC.ElectricalMarket\NRCC.ElectricalMarket.csproj", "{F5DC457A-6824-4399-8B64-B5DA0C1D3499}"
 EndProject

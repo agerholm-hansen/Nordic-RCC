@@ -4,12 +4,14 @@ using nrcc.main.Services;
 using nrcc.storage;
 using nrcc.storage.Services;
 using NRCC.Main.Mappers;
+using NRCC.Storage.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
 #region dependency injection
 
 builder.Services.AddSingleton<IMemoryCacheWrapper, MemoryCacheWrapper>();
+builder.Services.AddSingleton<IMasterdataService, MasterdataService>();
 builder.Services.AddScoped<IBiddingZoneStateMapper, BiddingZoneStateMapper>();
 builder.Services.AddScoped<IMemoryStorageService, MemoryStorageService>();
 builder.Services.AddScoped<IElectricityMarketService, ElectricityMarketService>();

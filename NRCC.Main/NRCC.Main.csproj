@@ -1,7 +1,7 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <ItemGroup>
-    <ProjectReference Include="..\nrcc.storage\nrcc.storage.csproj" />
+    <ProjectReference Include="..\NRCC.Storage\NRCC.Storage.csproj" />
     <ProjectReference Include="..\NRCC.ElectricalMarket\NRCC.ElectricalMarket.csproj" />
   </ItemGroup>
 
