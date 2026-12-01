@@ -10,7 +10,7 @@ var builder = WebApplication.CreateBuilder(args);
 #region dependency injection
 
 builder.Services.AddSingleton<IMemoryCacheWrapper, MemoryCacheWrapper>();
-builder.Services.AddSingleton<IBiddingZoneStateMapper, BiddingZoneStateMapper>();
+builder.Services.AddScoped<IBiddingZoneStateMapper, BiddingZoneStateMapper>();
 builder.Services.AddScoped<IMemoryStorageService, MemoryStorageService>();
 builder.Services.AddScoped<IElectricityMarketService, ElectricityMarketService>();
 builder.Services.AddScoped<IElectricityMarketDirector, ElectricityMarketDirector>();
