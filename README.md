@@ -54,11 +54,11 @@ The App is designed as a POC prototype and will use a memory cache to simulate s
 
 Code will be divided into projects responsible for business, storage and APIs. A Main project will be responsible for tying to gether business and storage as well as provided and handling data with the APIs. Each business and storage project will have its own testing project.
 
-| Project            | Responsibility                |
-| :----------------- | :---------------------------- |
-| NRCC.Webapi        | Web API controllers           |
-| \ \ NRCC.Main      | Top business layer            |
-| \ \ NRCC.Main.Test | Top business layer unit tests |
+| Project        | Responsibility                |
+| :------------- | :---------------------------- |
+| NRCC.Webapi    | Web API controllers           |
+| NRCC.Main      | Top business layer            |
+| NRCC.Main.Test | Top business layer unit tests |
 
 ### APIs
 
