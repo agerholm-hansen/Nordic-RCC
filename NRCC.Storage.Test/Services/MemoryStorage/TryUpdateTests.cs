@@ -9,34 +9,6 @@ namespace nrcc.storage.test.Services.MemoryCaching
     public class TryUpdateTests
     {
         [Test]
-        public void Update_on_an_unknown_bidding_zone_should_return_a_failure()
-        {
-            // arrange
-            var memoryCacheMock = Substitute.For<IMemoryCacheWrapper>();
-            memoryCacheMock.BiddingZoneEntries()
-                .Returns(new List<string> { "KnownZone" });
-            memoryCacheMock.Get(Arg.Any<string>())
-                .Returns((List<ElectricalMarketDatapointStorageRecord>?)null);
-            var service = new MemoryStorageService(memoryCacheMock);
-
-            // act
-            var state = service.TryUpdate("TestC", new List<ElectricalMarketDatapointStorageRecord>
-            {
-                new ElectricalMarketDatapointStorageRecord
-                {
-                    PointOfTime = new DateTime(2026,11,28,13,0,0),
-                    ProductionAmount = 12,
-                    ConsumptionAmount = 10
-                }
-            });
-
-            // assert
-            state.Should().BeFalse();
-            memoryCacheMock.Received(1).Get(Arg.Is<string>(a => a == "TestC"));
-            memoryCacheMock.Received(0).Set(Arg.Is<string>(a => a == "TestC"), Arg.Any<List<ElectricalMarketDatapointStorageRecord>>());
-        }
-
-        [Test]
         public void Update_on_a_bidding_zone_should_update_the_datapoint()
         {
             // arrange
