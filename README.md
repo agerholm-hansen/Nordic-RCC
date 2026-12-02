@@ -77,7 +77,9 @@ This will be based in a MemoryCache (with Singleton lifetime) so it will persist
 
 ### APIs
 
-Endpoints will be defined from the point of view of a single bidding-zone and actions are done on this single bidding one. Only exception are the list describing the flow between bidding zones. Accounting is done in both bidding zones, plaus and minus on the units moved.
+The APIs will be as "dumb" as possible and call a service in the NRCC.Main project.
+
+Endpoints will be defined from the point of view of a single bidding zone and actions are done on this single bidding zone. Only exception are the masterdata and list describing the flow between bidding zones. Accounting is done in both bidding zones, plus and minus on the units moved.
 
 | Method | Action         | Arguments                    | Description                                                                                                      |
 | :----- | :------------- | :--------------------------- | :--------------------------------------------------------------------------------------------------------------- |
@@ -104,7 +106,7 @@ Endpoints will be defined from the point of view of a single bidding-zone and ac
 |        |                |                              | 400 Bad Request. Validation on arguments and data for flow between bidding zones.                                |
 |        |                |                              | 404 Found. Bidding zone not found in masterdata                                                                  |
 
-Arguments will be provided in the querystring.
+Current bidding zone is the only argument part of the parameterized endpoints since all operations are done on this bidding one. The remain arguments will be in the querysting for GET and DELETE and in the body for POST, PUT and PATCH.
 
 #### Validation errors (400 Bad Request)
 
