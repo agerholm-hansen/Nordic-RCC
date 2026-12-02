@@ -77,28 +77,31 @@ namespace NRCC.Main.Test
             state.ErrorMessage.Should().BeNull();
         }
 
-        // [Test]
-        // public void Perform_should_succeed_if_bidding_zone_is_created()
-        // {
-        //     // arrange
-        //     var storageMock = Substitute.For<IMemoryStorageService>();
-        //     storageMock.TryCreate(Arg.Any<string>(), Arg.Any<List<ElectricalMarketDatapointStorageRecord>>()).Returns(true);
-        //     var handler = new CreateHandler(storageMock, new BiddingZoneStateMapper());
-        //     handler.Initialize("TestTwo", new List<ElectricalMarket.Models.BiddingZoneSource>
-        //     {
-        //         new ElectricalMarket.Models.BiddingZoneSource
-        //         {
-        //             PointOfTime = new DateTime(2026,11,28,18,0,0)
-        //         }
-        //     });
+        [Test]
+        public void Perform_should_succeed_with_a_bidding_zone_timeseries_without_conflicts()
+        {
+            // arrange
+            var storageMock = Substitute.For<IMemoryStorageService>();
+            storageMock.BiddingZoneMasterdata().Returns(new List<string> { "TestTwo" });
+            storageMock.Read(Arg.Any<string>(), Arg.Any<DateTime>(), Arg.Any<DateTime>())
+                .Returns(new List<ElectricalMarketDatapointStorageRecord>());
+            storageMock.TryUpdate(Arg.Any<string>(), Arg.Any<List<ElectricalMarketDatapointStorageRecord>>()).Returns(true);
+            var handler = new CreateHandler(storageMock, new BiddingZoneStateMapper());
+            handler.Initialize("TestTwo", new List<ElectricalMarket.Models.BiddingZoneSource>
+            {
+                new ElectricalMarket.Models.BiddingZoneSource
+                {
+                    PointOfTime = new DateTime(2026,11,28,18,0,0)
+                }
+            });
 
-        //     // act
-        //     var state = handler.Perform();
+            // act
+            var state = handler.Perform();
 
-        //     // assert
-        //     state.Should().NotBeNull();
-        //     state.IsValid.Should().BeTrue();
-        //     state.ErrorMessage.Should().BeNull();
-        // }
+            // assert
+            state.Should().NotBeNull();
+            state.IsReady.Should().BeTrue();
+            state.ErrorMessage.Should().BeNull();
+        }
     }
 }
