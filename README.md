@@ -57,8 +57,8 @@ Code will be divided into projects responsible for business, storage and APIs. A
 | Project            | Responsibility                |
 | :----------------- | :---------------------------- |
 | NRCC.Webapi        | Web API controllers           |
-| \_\_NRCC.Main      | Top business layer            |
-| \_\_NRCC.Main.Test | Top business layer unit tests |
+| \ \ NRCC.Main      | Top business layer            |
+| \ \ NRCC.Main.Test | Top business layer unit tests |
 
 ### APIs
 
