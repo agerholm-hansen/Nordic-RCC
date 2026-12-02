@@ -68,7 +68,7 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
             return new ResponseState<List<BiddingZoneSource>>
             {
                 IsValid = false,
-                ErrorMessage = $"Time filtering is missing!"
+                ErrorMessage = "Time filtering is incorrect or missing!"
             };
         }
 

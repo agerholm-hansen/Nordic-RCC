@@ -38,28 +38,20 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
             return new ResponseState
             {
                 HasFailure = true,
-                ErrorMessage = $"Bidding zones '{_biddingZone}' was not found!"
-            };
-        }
-
-        public ResponseState Report()
-        {
-            return new ResponseState
-            {
-                IsValid = true
+                ErrorMessage = $"Updating storage failed!"
             };
         }
 
         public ResponseState Validate()
         {
-            if (BiddingZoneIsMissing())
+            if (ValidationHelpers.BiddingZoneIsUnknown(_storageService.BiddingZoneMasterdata(), _biddingZone))
             {
-                return MissingBiddingZoneState();
+                return ValidationHelpers.UnknownBiddingZoneState(_biddingZone ?? "");
             }
 
-            if (ValidationHelpers.WrongTimeResolution(_datapoint.PointOfTime) == false)
+            if (ValidationHelpers.WrongTimeResolution(_datapoint.PointOfTime))
             {
-                return UnexpectedDateTimeFormat();
+                return ValidationHelpers.IncorrectDateTimeResolutionState();
             }
 
             return new ResponseState
@@ -67,32 +59,5 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
                 IsValid = true
             };
         }
-
-        #region Helpers
-
-        private static ResponseState UnexpectedDateTimeFormat()
-        {
-            return new ResponseState
-            {
-                IsValid = false,
-                ErrorMessage = $"PointOfTime must be in hours!"
-            };
-        }
-
-        private static ResponseState MissingBiddingZoneState()
-        {
-            return new ResponseState
-            {
-                IsValid = false,
-                ErrorMessage = $"Bidding zone is missing!"
-            };
-        }
-
-        private bool BiddingZoneIsMissing()
-        {
-            return string.IsNullOrEmpty(_biddingZone);
-        }
-
-        #endregion Helpers
     }
 }
