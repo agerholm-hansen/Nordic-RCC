@@ -50,6 +50,16 @@ Security is imporant for API design but is not considered part of the REST API p
 
 The App is designed as a POC prototype and will use a memory cache to simulate storage. This will avoid issues with setting up a database for storage. This memory storage will only persist wil the app is running but will also be a good way of 'resetting' during testing.
 
+### Code
+
+Code will be divided into projects responsible for business, storage and APIs. A Main project will be responsible for tying to gether business and storage as well as provided and handling data with the APIs. Each business and storage project will have its own testing project.
+
+| Project            | Responsibility                |
+| :----------------- | :---------------------------- |
+| NRCC.Webapi        | Web API controllers           |
+| \_\_NRCC.Main      | Top business layer            |
+| \_\_NRCC.Main.Test | Top business layer unit tests |
+
 ### APIs
 
 Endpoints will be defined from the point of view of a single bidding-zone and actions are done on this single bidding one. Only exception are the list describing the flow between bidding zones. Accounting is done in both bidding zones, plaus and minus on the units moved.
