@@ -16,15 +16,16 @@ namespace NRCC.Main.Test
         {
             // arrange
             var storageMock = Substitute.For<IMemoryStorageService>();
+            storageMock.BiddingZoneMasterdata().Returns(new List<string> { "thisBiddingZone" });
             var handler = new PatchHandler(storageMock, new BiddingZoneStateMapper());
-            handler.Initialize("", new BiddingZoneFlowRequest { SourceBiddingZone = "x" });
+            handler.Initialize("thisBiddingZone", new BiddingZoneFlowRequest { SourceBiddingZone = "" });
 
             // act
             var state = handler.Validate();
 
             // assert
             state.Should().NotBeNull();
-            state.IsValid.Should().BeFalse();
+            state.NotFound.Should().BeTrue();
             state.ErrorMessage.Should().Be("Bidding zone is missing!");
         }
 
@@ -34,19 +35,19 @@ namespace NRCC.Main.Test
             // arrange
             var storageMock = Substitute.For<IMemoryStorageService>();
             var handler = new PatchHandler(storageMock, new BiddingZoneStateMapper());
-            handler.Initialize("x", new BiddingZoneFlowRequest { SourceBiddingZone = "" });
+            handler.Initialize("", new BiddingZoneFlowRequest { SourceBiddingZone = "x" });
 
             // act
             var state = handler.Validate();
 
             // assert
             state.Should().NotBeNull();
-            state.IsValid.Should().BeFalse();
+            state.NotFound.Should().BeTrue();
             state.ErrorMessage.Should().Be("Bidding zone is missing!");
         }
 
         [Test]
-        public void Demand_on_available_surplus_in_amount_available_and_not_exceeding_needs_should_succeed()
+        public void Demand_on_surplus_where_amount_is_available_and_not_exceeding_needs_should_succeed()
         {
             // arrange
             var zoneAwithSurplusUnits = new List<ElectricalMarketDatapointStorageRecord>
@@ -85,15 +86,16 @@ namespace NRCC.Main.Test
             };
 
             var storageMock = Substitute.For<IMemoryStorageService>();
+            storageMock.BiddingZoneMasterdata().Returns(new List<string> { "ZoneA", "ZoneB" });
             storageMock.Read(Arg.Is<string>("ZoneA"), Arg.Any<DateTime>(), Arg.Any<DateTime>()).Returns(zoneAwithSurplusUnits);
             storageMock.Read(Arg.Is<string>("ZoneB"), Arg.Any<DateTime>(), Arg.Any<DateTime>()).Returns(zoneBwithLackingUnits);
             storageMock.TryUpdate(Arg.Any<string>(), Arg.Any<List<ElectricalMarketDatapointStorageRecord>>()).Returns(true);
             var handler = new PatchHandler(storageMock, new BiddingZoneStateMapper());
             // request 2 units from ZoneA to ZoneB
-            handler.Initialize("ZoneA", new BiddingZoneFlowRequest
+            handler.Initialize("ZoneB", new BiddingZoneFlowRequest
             {
                 PointOfTime = new DateTime(2026, 11, 28, 14, 0, 0),
-                SourceBiddingZone = "ZoneB",
+                SourceBiddingZone = "ZoneA",
                 UnitAmount = 2
             });
 

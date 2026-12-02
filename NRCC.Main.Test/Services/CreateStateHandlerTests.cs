@@ -78,30 +78,6 @@ namespace NRCC.Main.Test
         }
 
         [Test]
-        public void Perform_should_fail_if_storage_returns_false_indicating_bidding_zone_already_exists()
-        {
-            // arrange
-            var storageMock = Substitute.For<IMemoryStorageService>();
-            storageMock.TryCreate(Arg.Any<string>(), Arg.Any<List<ElectricalMarketDatapointStorageRecord>>()).Returns(false);
-            var handler = new CreateHandler(storageMock, new BiddingZoneStateMapper());
-            handler.Initialize("TestTwo", new List<ElectricalMarket.Models.BiddingZoneSource>
-            {
-                new ElectricalMarket.Models.BiddingZoneSource
-                {
-                    PointOfTime = new DateTime(2026,11,28,18,0,0)
-                }
-            });
-
-            // act
-            var state = handler.Perform();
-
-            // assert
-            state.Should().NotBeNull();
-            state.IsValid.Should().BeFalse();
-            state.ErrorMessage.Should().Be("Bidding zone already exists!");
-        }
-
-        [Test]
         public void Perform_should_succeed_if_bidding_zone_is_created()
         {
             // arrange

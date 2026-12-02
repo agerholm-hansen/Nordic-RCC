@@ -89,12 +89,6 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
             return _storageService.TryUpdate(biddingZone, new List<ElectricalMarketDatapointStorageRecord> { biddingZoneDataPoint });
         }
 
-        private bool TryUpdateAll(ElectricalMarketDatapointStorageRecord sourceDatapoint, ElectricalMarketDatapointStorageRecord destinationDatapoint)
-        {
-            return _storageService.TryUpdate(_datapoint.SourceBiddingZone!, new List<ElectricalMarketDatapointStorageRecord> { sourceDatapoint }) &&
-                        _storageService.TryUpdate(_biddingZone!, new List<ElectricalMarketDatapointStorageRecord> { destinationDatapoint });
-        }
-
         /// <summary>
         /// Update content of source (other) bidding zone flow with reference to current bidding flow
         /// </summary>

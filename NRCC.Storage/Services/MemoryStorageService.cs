@@ -1,5 +1,6 @@
 
 using System.Data;
+using System.Reflection.Metadata.Ecma335;
 using NRCC.Storage.Models;
 
 namespace NRCC.Storage.Services
@@ -42,7 +43,9 @@ namespace NRCC.Storage.Services
 
         public bool TryUpdate(string biddingGrid, List<ElectricalMarketDatapointStorageRecord> updatedTimeseriesList)
         {
-            var existingTimeseries = _memoryCache.Get(biddingGrid) ?? new List<ElectricalMarketDatapointStorageRecord>();
+            var existingTimeseries = _memoryCache.Get(biddingGrid);
+            if (existingTimeseries == null) return false;
+
             existingTimeseries = existingTimeseries
                 .Where(existingDatapoint => DataPointFound(updatedTimeseriesList, existingDatapoint) == false)
                 .Concat(updatedTimeseriesList)

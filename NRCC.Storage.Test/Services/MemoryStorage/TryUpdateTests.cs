@@ -13,6 +13,8 @@ namespace nrcc.storage.test.Services.MemoryCaching
         {
             // arrange
             var memoryCacheMock = Substitute.For<IMemoryCacheWrapper>();
+            memoryCacheMock.BiddingZoneEntries()
+                .Returns(new List<string> { "KnownZone" });
             memoryCacheMock.Get(Arg.Any<string>())
                 .Returns((List<ElectricalMarketDatapointStorageRecord>?)null);
             var service = new MemoryStorageService(memoryCacheMock);
@@ -39,6 +41,8 @@ namespace nrcc.storage.test.Services.MemoryCaching
         {
             // arrange
             var memoryCacheMock = Substitute.For<IMemoryCacheWrapper>();
+            memoryCacheMock.BiddingZoneEntries()
+                .Returns(new List<string> { "TestC" });
             memoryCacheMock.Get(Arg.Any<string>())
                 .Returns(new List<ElectricalMarketDatapointStorageRecord>
                 {
@@ -76,6 +80,8 @@ namespace nrcc.storage.test.Services.MemoryCaching
         {
             // arrange
             var memoryCacheMock = Substitute.For<IMemoryCacheWrapper>();
+            memoryCacheMock.BiddingZoneEntries()
+                .Returns(new List<string> { "TestC" });
             memoryCacheMock.Get(Arg.Any<string>())
                 .Returns(new List<ElectricalMarketDatapointStorageRecord>
                 {
