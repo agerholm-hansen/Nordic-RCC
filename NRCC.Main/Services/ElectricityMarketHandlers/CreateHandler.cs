@@ -3,6 +3,7 @@ using NRCC.ElectricalMarket.Models;
 using NRCC.Main.Mappers;
 using NRCC.Main.Models;
 using NRCC.Main.Helpers;
+using NRCC.Storage.Models;
 
 namespace NRCC.Main.Services.ElectricityMarketHandlers
 {
@@ -26,17 +27,10 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
             _timeSeries = timeSeries;
         }
 
-        private bool TimeseriesHasOverlap(IEnumerable<DateTime> dateListOne, IEnumerable<DateTime> dateListTwo)
-        {
-            return dateListOne.Intersect(dateListTwo).Count() > 0;
-        }
-
         public ResponseState Perform()
         {
-            var minTime = _timeSeries.Min(x => x.PointOfTime);
-            var maxTime = _timeSeries.Max(x => x.PointOfTime);
-            var currentTimeseries = _storageService.Read(_biddingZone!, minTime, maxTime);
-            if (TimeseriesHasOverlap(currentTimeseries.Select(c => c.PointOfTime), _timeSeries.Select(n => n.PointOfTime)))
+            var existingTimeseries = ReadExistingTimeseries();
+            if (TimeseriesHasOverlap(existingTimeseries.Select(c => c.PointOfTime), _timeSeries.Select(n => n.PointOfTime)))
             {
                 return new ResponseState
                 {
@@ -83,6 +77,19 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
         private bool WrongTimeseriesTimeResolution()
         {
             return _timeSeries.Any(t => ValidationHelpers.WrongTimeResolution(t.PointOfTime));
+        }
+
+        private bool TimeseriesHasOverlap(IEnumerable<DateTime> dateListOne, IEnumerable<DateTime> dateListTwo)
+        {
+            return dateListOne.Intersect(dateListTwo).Count() > 0;
+        }
+
+        private List<BiddingZoneSource> ReadExistingTimeseries()
+        {
+            var minTime = _timeSeries.Min(x => x.PointOfTime);
+            var maxTime = _timeSeries.Max(x => x.PointOfTime);
+            var currentTimeseries = _storageService.Read(_biddingZone!, minTime, maxTime);
+            return _stateMapper.MapToBusiness(currentTimeseries);
         }
 
         #endregion Helpers
