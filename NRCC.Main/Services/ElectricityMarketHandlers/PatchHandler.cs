@@ -44,7 +44,7 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
                 return responseStateForAvailableUnits!;
             }
 
-            if (TryUpdateAll(_stateMapper.MapToStorage(sourceDatapoint), _stateMapper.MapToStorage(destinationDatapoint)))
+            if (TryUpdate(_datapoint.SourceBiddingZone, _stateMapper.MapToStorage(sourceDatapoint)) && TryUpdate(_biddingZone, _stateMapper.MapToStorage(destinationDatapoint)))
             {
                 return new ResponseState
                 {
@@ -84,32 +84,43 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
 
         #region Helpers
 
+        private bool TryUpdate(string biddingZone, ElectricalMarketDatapointStorageRecord biddingZoneDataPoint)
+        {
+            return _storageService.TryUpdate(biddingZone, new List<ElectricalMarketDatapointStorageRecord> { biddingZoneDataPoint });
+        }
+
         private bool TryUpdateAll(ElectricalMarketDatapointStorageRecord sourceDatapoint, ElectricalMarketDatapointStorageRecord destinationDatapoint)
         {
             return _storageService.TryUpdate(_datapoint.SourceBiddingZone!, new List<ElectricalMarketDatapointStorageRecord> { sourceDatapoint }) &&
                         _storageService.TryUpdate(_biddingZone!, new List<ElectricalMarketDatapointStorageRecord> { destinationDatapoint });
         }
 
+        /// <summary>
+        /// Update content of source (other) bidding zone flow with reference to current bidding flow
+        /// </summary>
         private List<BiddingZoneFlowDatapoint> UpdateSourceFlow(List<BiddingZoneFlowDatapoint> flowDatapointList)
         {
             // Register the negative amount of units for the source since it provides the units
-            return flowDatapointList
-                .Where(f => f.ExternalBiddingZone != _datapoint.SourceBiddingZone)
-                .Append(new BiddingZoneFlowDatapoint
-                {
-                    ExternalBiddingZone = _datapoint.SourceBiddingZone,
-                    UnitAmount = -_datapoint.UnitAmount
-                })
-                .ToList();
-        }
-
-        private List<BiddingZoneFlowDatapoint> UpdateDestinationFlow(List<BiddingZoneFlowDatapoint> flowDatapointList)
-        {
             return flowDatapointList
                 .Where(f => f.ExternalBiddingZone != _biddingZone)
                 .Append(new BiddingZoneFlowDatapoint
                 {
                     ExternalBiddingZone = _biddingZone,
+                    UnitAmount = -_datapoint.UnitAmount
+                })
+                .ToList();
+        }
+
+        /// <summary>
+        /// Update content of destination (current) bidding zone flow with reference to other bidding flow
+        /// </summary>
+        private List<BiddingZoneFlowDatapoint> UpdateDestinationFlow(List<BiddingZoneFlowDatapoint> flowDatapointList)
+        {
+            return flowDatapointList
+                .Where(f => f.ExternalBiddingZone != _datapoint.SourceBiddingZone)
+                .Append(new BiddingZoneFlowDatapoint
+                {
+                    ExternalBiddingZone = _datapoint.SourceBiddingZone,
                     UnitAmount = _datapoint.UnitAmount
                 })
                 .ToList();

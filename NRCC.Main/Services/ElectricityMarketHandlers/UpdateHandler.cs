@@ -33,7 +33,7 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
 
                 if (externalBiddingZoneDatapoint == null)
                 {
-                    return MissingExternalBiddingZoneData(flow);
+                    return CreateMissingOtherBiddingZoneData(flow);
                 }
 
                 var otherBiddingZoneDatapoint = _stateMapper.MapToBusiness(externalBiddingZoneDatapoint);
@@ -41,26 +41,26 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
 
                 if (otherBiddingZoneDatapoint.AvailableUnits < 0)
                 {
-                    return RequestingMoreThanAvailable(flow);
+                    return CreateRequestingMoreThanAvailableState(flow);
                 }
 
                 if (flow.UnitAmount > 0 && _datapoint.AvailableUnits > 0)
                 {
-                    return RequestingMoreThanNeeded(flow);
+                    return CreateRequestingMoreThanNeededState(flow);
                 }
 
-                if (TryUpdating(flow.ExternalBiddingZone!, otherBiddingZoneDatapoint) == false)
+                if (TryStoring(flow.ExternalBiddingZone!, otherBiddingZoneDatapoint) == false)
                 {
-                    return StorageFailedState();
+                    return CreateStoringFailedState();
                 }
             }
 
-            if (TryUpdating(_biddingZone!, _datapoint))
+            if (TryStoring(_biddingZone!, _datapoint))
             {
                 return new ResponseState { IsValid = true };
             }
 
-            return StorageFailedState(); ;
+            return CreateStoringFailedState(); ;
         }
 
         public ResponseState Validate()
@@ -77,7 +77,7 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
 
             if (HasDuplicates())
             {
-                return DuplicatesFoundState();
+                return CreateDuplicatesFoundState();
             }
 
             return new ResponseState
@@ -93,7 +93,7 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
             return _datapoint.FlowList.Count != _datapoint.FlowList.Select(f => f.ExternalBiddingZone).Distinct().Count();
         }
 
-        private ResponseState DuplicatesFoundState()
+        private ResponseState CreateDuplicatesFoundState()
         {
             return new ResponseState
             {
@@ -102,7 +102,7 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
             };
         }
 
-        private ResponseState RequestingMoreThanNeeded(BiddingZoneFlowDatapoint flow)
+        private ResponseState CreateRequestingMoreThanNeededState(BiddingZoneFlowDatapoint flow)
         {
             return new ResponseState
             {
@@ -111,7 +111,7 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
             };
         }
 
-        private static ResponseState RequestingMoreThanAvailable(BiddingZoneFlowDatapoint flow)
+        private static ResponseState CreateRequestingMoreThanAvailableState(BiddingZoneFlowDatapoint flow)
         {
             return new ResponseState
             {
@@ -132,7 +132,7 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
                 .ToList();
         }
 
-        private ResponseState MissingExternalBiddingZoneData(BiddingZoneFlowDatapoint flow)
+        private ResponseState CreateMissingOtherBiddingZoneData(BiddingZoneFlowDatapoint flow)
         {
             return new ResponseState
             {
@@ -141,7 +141,7 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
             };
         }
 
-        private static ResponseState StorageFailedState()
+        private static ResponseState CreateStoringFailedState()
         {
             return new ResponseState
             {
@@ -150,7 +150,7 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
             };
         }
 
-        private bool TryUpdating(string biddingZone, BiddingZoneSource biddingZoneDatapoint)
+        private bool TryStoring(string biddingZone, BiddingZoneSource biddingZoneDatapoint)
         {
             return _storageService.TryUpdate(biddingZone, new List<Storage.Models.ElectricalMarketDatapointStorageRecord> { _stateMapper.MapToStorage(biddingZoneDatapoint) });
         }
