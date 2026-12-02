@@ -20,6 +20,17 @@ namespace NRCC.Main.Helpers
             };
         }
 
+        public static TResponseState UnknownBiddingZoneState<TResponseState>(string? biddingZoneName) where TResponseState : ResponseState, new()
+        {
+            var message = string.IsNullOrEmpty(biddingZoneName) ? $"Bidding zone is missing!" : $"Bidding zone '{biddingZoneName}' is not known!";
+
+            return new TResponseState
+            {
+                NotFound = true,
+                ErrorMessage = message
+            };
+        }
+
         /// <summary>
         /// Validate time to be in whole hours.
         /// </summary>

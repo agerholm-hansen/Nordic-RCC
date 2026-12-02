@@ -26,9 +26,26 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
             _timeSeries = timeSeries;
         }
 
+        private bool TimeseriesHasOverlap(IEnumerable<DateTime> dateListOne, IEnumerable<DateTime> dateListTwo)
+        {
+            return dateListOne.Intersect(dateListTwo).Count() > 0;
+        }
+
         public ResponseState Perform()
         {
-            if (_storageService.TryCreate(_biddingZone!, _stateMapper.MapToStorage(_timeSeries)))
+            var minTime = _timeSeries.Min(x => x.PointOfTime);
+            var maxTime = _timeSeries.Max(x => x.PointOfTime);
+            var currentTimeseries = _storageService.Read(_biddingZone!, minTime, maxTime);
+            if (TimeseriesHasOverlap(currentTimeseries.Select(c => c.PointOfTime), _timeSeries.Select(n => n.PointOfTime)))
+            {
+                return new ResponseState
+                {
+                    IsValid = false,
+                    ErrorMessage = "Creating timeseries failed! Collision with exist timeseries!"
+                };
+            }
+
+            if (_storageService.TryUpdate(_biddingZone!, _stateMapper.MapToStorage(_timeSeries)))
             {
                 return new ResponseState
                 {
@@ -38,8 +55,8 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
 
             return new ResponseState
             {
-                IsValid = false,
-                ErrorMessage = $"Bidding zone already exists!"
+                HasFailure = true,
+                ErrorMessage = $"Storage failed!"
             };
         }
 

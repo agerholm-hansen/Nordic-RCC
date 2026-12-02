@@ -2,6 +2,7 @@ using NRCC.Storage.Services;
 using NRCC.ElectricalMarket.Models;
 using NRCC.Main.Mappers;
 using NRCC.Main.Models;
+using NRCC.Main.Helpers;
 
 namespace NRCC.Main.Services.ElectricityMarketHandlers
 {
@@ -39,9 +40,9 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
 
         public ResponseState<List<BiddingZoneSource>> Validate()
         {
-            if (BiddingZoneIsMissing())
+            if (ValidationHelpers.BiddingZoneIsUnknown(_storageService.BiddingZoneMasterdata(), _biddingZone))
             {
-                return MissingBiddingZoneState();
+                return ValidationHelpers.UnknownBiddingZoneState<ResponseState<List<BiddingZoneSource>>>(_biddingZone);
             }
 
             if (TimeFilteringIsMissing())
@@ -57,23 +58,9 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
 
         #region Helpers
 
-        private bool BiddingZoneIsMissing()
-        {
-            return string.IsNullOrEmpty(_biddingZone);
-        }
-
         private bool TimeFilteringIsMissing()
         {
             return _fromTime == default || _toTime == default;
-        }
-
-        private static ResponseState<List<BiddingZoneSource>> MissingBiddingZoneState()
-        {
-            return new ResponseState<List<BiddingZoneSource>>
-            {
-                IsValid = false,
-                ErrorMessage = $"Bidding zone is missing!"
-            };
         }
 
         private static ResponseState<List<BiddingZoneSource>> MissingTimeFilterinState()
@@ -81,7 +68,7 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
             return new ResponseState<List<BiddingZoneSource>>
             {
                 IsValid = false,
-                ErrorMessage = $"From- or to-time in time filtering is missing!"
+                ErrorMessage = $"Time filtering is missing!"
             };
         }
 
