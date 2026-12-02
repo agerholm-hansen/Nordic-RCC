@@ -134,6 +134,8 @@ These will return a 400 Bad Request which will be done in the following situatio
 
 ### Testing
 
+Execute the app from the `NRCC.Webapi` project (http will do) and the rest of the testing can be done in `Swagger`.
+
 #### Masterdata
 
 Endpoint: [GET] `/api/ElectricityMarket/bidding-zone`
