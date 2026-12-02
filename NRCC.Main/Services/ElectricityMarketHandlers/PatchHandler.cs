@@ -122,7 +122,7 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
                 responseState = new ResponseState
                 {
                     IsValid = false,
-                    ErrorMessage = $"Demanding more units that source '{_datapoint.SourceBiddingZone}' has available at this point in time '{_datapoint.PointOfTime.ToString("yyyy-MM-DD HH:mm:ss")}'!"
+                    ErrorMessage = $"Demanding more units that source '{_datapoint.SourceBiddingZone}' has available at this point in time '{_datapoint.PointOfTime.ToString("yyyy-MM-dd HH:mm:ss")}'!"
                 };
 
                 return false;
@@ -133,7 +133,7 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
                 responseState = new ResponseState
                 {
                     IsValid = false,
-                    ErrorMessage = $"Demanding more units that destination '{_biddingZone}' needs at this point in time '{_datapoint.PointOfTime.ToString("yyyy-MM-DD HH:mm:ss")}'"
+                    ErrorMessage = $"Demanding more units that destination '{_biddingZone}' needs at this point in time '{_datapoint.PointOfTime.ToString("yyyy-MM-dd HH:mm:ss")}'"
                 };
 
                 return false;
@@ -150,7 +150,7 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
                 reponseState = new ResponseState
                 {
                     IsValid = false,
-                    ErrorMessage = $"Data from BiddingZone '{_biddingZone}' or '{_datapoint.SourceBiddingZone}' is not available at '{_datapoint.PointOfTime.ToString("yyyy-MM-DD HH:mm:ss")}'!"
+                    ErrorMessage = $"Data from BiddingZone '{_biddingZone}' or '{_datapoint.SourceBiddingZone}' is not available at '{_datapoint.PointOfTime.ToString("yyyy-MM-dd HH:mm:ss")}'!"
                 };
 
                 return false;

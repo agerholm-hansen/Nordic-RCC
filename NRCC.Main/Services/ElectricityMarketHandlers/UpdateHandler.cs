@@ -27,19 +27,40 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
 
         public ResponseState Perform()
         {
-            if (_storageService.TryUpdate(_biddingZone!, new List<Storage.Models.ElectricalMarketDatapointStorageRecord> { _stateMapper.MapToStorage(_datapoint) }))
+            foreach (var flow in _datapoint.FlowList)
             {
-                return new ResponseState
+                var externalBiddingZoneDatapoint = _storageService.Read(flow.ExternalBiddingZone, _datapoint.PointOfTime, _datapoint.PointOfTime).FirstOrDefault();
+
+                if (externalBiddingZoneDatapoint == null)
                 {
-                    IsValid = true
-                };
+                    return MissingExternalBiddingZoneData(flow);
+                }
+
+                var otherBiddingZoneDatapoint = _stateMapper.MapToBusiness(externalBiddingZoneDatapoint);
+                otherBiddingZoneDatapoint.FlowList = UpdateFlowList(otherBiddingZoneDatapoint.FlowList, flow.UnitAmount);
+
+                if (otherBiddingZoneDatapoint.AvailableUnits < 0)
+                {
+                    return RequestingMoreThanAvailable(flow);
+                }
+
+                if (flow.UnitAmount > 0 && _datapoint.AvailableUnits > 0)
+                {
+                    return RequestingMoreThanNeeded(flow);
+                }
+
+                if (TryUpdating(flow.ExternalBiddingZone!, otherBiddingZoneDatapoint) == false)
+                {
+                    return StorageFailedState();
+                }
             }
 
-            return new ResponseState
+            if (TryUpdating(_biddingZone!, _datapoint))
             {
-                HasFailure = true,
-                ErrorMessage = $"Updating storage failed!"
-            };
+                return new ResponseState { IsValid = true };
+            }
+
+            return StorageFailedState(); ;
         }
 
         public ResponseState Validate()
@@ -54,10 +75,86 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
                 return ValidationHelpers.IncorrectDateTimeResolutionState();
             }
 
+            if (HasDuplicates())
+            {
+                return DuplicatesFoundState();
+            }
+
             return new ResponseState
             {
                 IsValid = true
             };
         }
+
+        #region Helpers
+
+        private bool HasDuplicates()
+        {
+            return _datapoint.FlowList.Count != _datapoint.FlowList.Select(f => f.ExternalBiddingZone).Distinct().Count();
+        }
+
+        private ResponseState DuplicatesFoundState()
+        {
+            return new ResponseState
+            {
+                IsValid = false,
+                ErrorMessage = "Bidding zone flow list contains duplicate bidding zone references"
+            };
+        }
+
+        private ResponseState RequestingMoreThanNeeded(BiddingZoneFlowDatapoint flow)
+        {
+            return new ResponseState
+            {
+                IsValid = false,
+                ErrorMessage = $"Attempting to request more units ({flow.UnitAmount}) than current bidding zone '{_biddingZone}' requires!"
+            };
+        }
+
+        private static ResponseState RequestingMoreThanAvailable(BiddingZoneFlowDatapoint flow)
+        {
+            return new ResponseState
+            {
+                IsValid = false,
+                ErrorMessage = $"Attempting to request more units ({flow.UnitAmount}) than bidding zone '{flow.ExternalBiddingZone}' has available)!"
+            };
+        }
+
+        private List<BiddingZoneFlowDatapoint> UpdateFlowList(List<BiddingZoneFlowDatapoint> otherBiddingZoneFlow, int unitAmount)
+        {
+            return otherBiddingZoneFlow
+                .Where(f => f.ExternalBiddingZone != _biddingZone)
+                .Append(new BiddingZoneFlowDatapoint
+                {
+                    ExternalBiddingZone = _biddingZone,
+                    UnitAmount = -unitAmount
+                })
+                .ToList();
+        }
+
+        private ResponseState MissingExternalBiddingZoneData(BiddingZoneFlowDatapoint flow)
+        {
+            return new ResponseState
+            {
+                IsValid = false,
+                ErrorMessage = $"Other flow bidding zone '{flow.ExternalBiddingZone}' does not have data for time '{_datapoint.PointOfTime.ToString("yyyy-MM-dd HH:mm:ss")}'!"
+            };
+        }
+
+        private static ResponseState StorageFailedState()
+        {
+            return new ResponseState
+            {
+                HasFailure = true,
+                ErrorMessage = $"Updating storage failed!"
+            };
+        }
+
+        private bool TryUpdating(string biddingZone, BiddingZoneSource biddingZoneDatapoint)
+        {
+            return _storageService.TryUpdate(biddingZone, new List<Storage.Models.ElectricalMarketDatapointStorageRecord> { _stateMapper.MapToStorage(biddingZoneDatapoint) });
+        }
+
+        #endregion Helpers
     }
 }
