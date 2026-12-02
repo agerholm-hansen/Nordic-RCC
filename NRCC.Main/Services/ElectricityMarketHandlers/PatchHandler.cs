@@ -3,6 +3,7 @@ using NRCC.Storage.Services;
 using NRCC.ElectricalMarket.Models;
 using NRCC.Main.Mappers;
 using NRCC.Main.Models;
+using NRCC.Main.Helpers;
 
 namespace NRCC.Main.Services.ElectricityMarketHandlers
 {
@@ -10,8 +11,8 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
     {
         private readonly IMemoryStorageService _storageService;
         private readonly IBiddingZoneStateMapper _stateMapper;
-        private string _sourceBiddingZone = "";
-        private BiddingZoneFlowRequest _flowDatapoint;
+        private string _biddingZone = "";
+        private BiddingZoneFlowRequest _datapoint;
 
         public PatchHandler(IMemoryStorageService storageService, IBiddingZoneStateMapper stateMapper)
         {
@@ -19,16 +20,16 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
             _stateMapper = stateMapper;
         }
 
-        public void Initialize(string biddingZone, BiddingZoneFlowRequest flowDatapoint)
+        public void Initialize(string biddingZone, BiddingZoneFlowRequest datapoint)
         {
-            _sourceBiddingZone = biddingZone;
-            _flowDatapoint = flowDatapoint;
+            _biddingZone = biddingZone;
+            _datapoint = datapoint;
         }
 
         public ResponseState Perform()
         {
-            var sourceDatapoint = _stateMapper.MapToBusiness(_storageService.Read(_sourceBiddingZone, _flowDatapoint.PointOfTime, _flowDatapoint.PointOfTime)).FirstOrDefault();
-            var destinationDatapoint = _stateMapper.MapToBusiness(_storageService.Read(_flowDatapoint.SourceBiddingZone, _flowDatapoint.PointOfTime, _flowDatapoint.PointOfTime)).FirstOrDefault();
+            var sourceDatapoint = _stateMapper.MapToBusiness(_storageService.Read(_datapoint.SourceBiddingZone, _datapoint.PointOfTime, _datapoint.PointOfTime)).FirstOrDefault();
+            var destinationDatapoint = _stateMapper.MapToBusiness(_storageService.Read(_biddingZone, _datapoint.PointOfTime, _datapoint.PointOfTime)).FirstOrDefault();
 
             if (ValidateFlowFromStorage(sourceDatapoint, destinationDatapoint, out var responseStateReadStorage) == false)
             {
@@ -60,14 +61,19 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
 
         public ResponseState Validate()
         {
-            if (BiddingZoneIsMissing())
+            if (ValidationHelpers.BiddingZoneIsUnknown(_storageService.BiddingZoneMasterdata(), _biddingZone))
             {
-                return MissingBiddingZoneState();
+                return ValidationHelpers.UnknownBiddingZoneState(_biddingZone ?? "");
             }
 
-            if (TimeIsInWholeHours() == false)
+            if (ValidationHelpers.BiddingZoneIsUnknown(_storageService.BiddingZoneMasterdata(), _datapoint.SourceBiddingZone))
             {
-                return UnexpectedDateTimeFormat();
+                return ValidationHelpers.UnknownBiddingZoneState(_datapoint.SourceBiddingZone ?? "");
+            }
+
+            if (ValidationHelpers.WrongTimeResolution(_datapoint.PointOfTime))
+            {
+                return ValidationHelpers.IncorrectDateTimeResolutionState();
             }
 
             return new ResponseState
@@ -78,49 +84,21 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
 
         #region Helpers
 
-        private static ResponseState UnexpectedDateTimeFormat()
-        {
-            return new ResponseState
-            {
-                IsValid = false,
-                ErrorMessage = $"PointOfTime must be in hours!"
-            };
-        }
-
-        private static ResponseState MissingBiddingZoneState()
-        {
-            return new ResponseState
-            {
-                IsValid = false,
-                ErrorMessage = $"Bidding zone is missing!"
-            };
-        }
-
-        private bool BiddingZoneIsMissing()
-        {
-            return string.IsNullOrEmpty(_sourceBiddingZone) || string.IsNullOrEmpty(_flowDatapoint.SourceBiddingZone);
-        }
-
-        private bool TimeIsInWholeHours()
-        {
-            return _flowDatapoint.PointOfTime.TimeOfDay.Ticks % TimeSpan.TicksPerHour == 0;
-        }
-
         private bool TryUpdateAll(ElectricalMarketDatapointStorageRecord sourceDatapoint, ElectricalMarketDatapointStorageRecord destinationDatapoint)
         {
-            return _storageService.TryUpdate(_sourceBiddingZone!, new List<ElectricalMarketDatapointStorageRecord> { sourceDatapoint }) &&
-                        _storageService.TryUpdate(_flowDatapoint.SourceBiddingZone!, new List<ElectricalMarketDatapointStorageRecord> { destinationDatapoint });
+            return _storageService.TryUpdate(_datapoint.SourceBiddingZone!, new List<ElectricalMarketDatapointStorageRecord> { sourceDatapoint }) &&
+                        _storageService.TryUpdate(_biddingZone!, new List<ElectricalMarketDatapointStorageRecord> { destinationDatapoint });
         }
 
         private List<BiddingZoneFlowDatapoint> UpdateSourceFlow(List<BiddingZoneFlowDatapoint> flowDatapointList)
         {
             // Register the negative amount of units for the source since it provides the units
             return flowDatapointList
-                .Where(f => f.ExternalBiddingZone != _flowDatapoint.SourceBiddingZone)
+                .Where(f => f.ExternalBiddingZone != _datapoint.SourceBiddingZone)
                 .Append(new BiddingZoneFlowDatapoint
                 {
-                    ExternalBiddingZone = _flowDatapoint.SourceBiddingZone,
-                    UnitAmount = -_flowDatapoint.UnitAmount
+                    ExternalBiddingZone = _datapoint.SourceBiddingZone,
+                    UnitAmount = -_datapoint.UnitAmount
                 })
                 .ToList();
         }
@@ -128,11 +106,11 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
         private List<BiddingZoneFlowDatapoint> UpdateDestinationFlow(List<BiddingZoneFlowDatapoint> flowDatapointList)
         {
             return flowDatapointList
-                .Where(f => f.ExternalBiddingZone != _sourceBiddingZone)
+                .Where(f => f.ExternalBiddingZone != _biddingZone)
                 .Append(new BiddingZoneFlowDatapoint
                 {
-                    ExternalBiddingZone = _sourceBiddingZone,
-                    UnitAmount = _flowDatapoint.UnitAmount
+                    ExternalBiddingZone = _biddingZone,
+                    UnitAmount = _datapoint.UnitAmount
                 })
                 .ToList();
         }
@@ -144,7 +122,7 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
                 responseState = new ResponseState
                 {
                     IsValid = false,
-                    ErrorMessage = "Demanding more units that source has available at this point in time"
+                    ErrorMessage = $"Demanding more units that source '{_datapoint.SourceBiddingZone}' has available at this point in time '{_datapoint.PointOfTime.ToString("yyyy-MM-DD HH:mm:ss")}'!"
                 };
 
                 return false;
@@ -155,7 +133,7 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
                 responseState = new ResponseState
                 {
                     IsValid = false,
-                    ErrorMessage = "Demanding more units that destination needs at this point in time"
+                    ErrorMessage = $"Demanding more units that destination '{_biddingZone}' needs at this point in time '{_datapoint.PointOfTime.ToString("yyyy-MM-DD HH:mm:ss")}'"
                 };
 
                 return false;
@@ -172,7 +150,7 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
                 reponseState = new ResponseState
                 {
                     IsValid = false,
-                    ErrorMessage = $"Data from BiddingZone '{_sourceBiddingZone}' or '{_flowDatapoint.SourceBiddingZone}' is not available at '{_flowDatapoint.PointOfTime.ToString("yyyy-MM-DD HH:mm:ss")}'!"
+                    ErrorMessage = $"Data from BiddingZone '{_biddingZone}' or '{_datapoint.SourceBiddingZone}' is not available at '{_datapoint.PointOfTime.ToString("yyyy-MM-DD HH:mm:ss")}'!"
                 };
 
                 return false;

@@ -56,7 +56,7 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
             return new ResponseState
             {
                 HasFailure = true,
-                ErrorMessage = $"Storage failed!"
+                ErrorMessage = $"Creating in storage failed!"
             };
         }
 
@@ -77,7 +77,6 @@ namespace NRCC.Main.Services.ElectricityMarketHandlers
                 IsValid = true
             };
         }
-
 
         #region Helpers
 
